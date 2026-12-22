@@ -1,7 +1,7 @@
 {
   "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
-  "name": "ShadowClaw Template",
-  "description": "Published with ShadowClaw",
+  "name": "ShadowClaw RTL-SDR",
+  "description": "WebUSB RTL-SDR receiver workbench",
   "skills": [
     {
       "name": "skill-creator",
@@ -29,6 +29,13 @@
           "digest": "sha256:daf69f22c7c852b10122ef06812f760d97a31dde098450e41a4b4a65549c030c"
         }
       ]
+    },
+    {
+      "name": "webvm-alpine",
+      "type": "skill-md",
+      "description": "Run Linux commands, install Alpine aarch64 packages, sync workspace files, and launch X11 GUI apps safely inside ShadowClaw's Unkernel WebVM (with graceful fallback to v86, just-bash, or headless mode).",
+      "url": "../../.agents/skills/webvm-alpine/SKILL.md",
+      "digest": "sha256:2585aa5ba0d420798b9a6fdeef4b6c8e453fdf4ffb1a3da86e2524e8d682626f"
     }
   ],
   "tools": [
@@ -41,6 +48,12 @@
   ],
   "scripts": [
     {
+      "name": "shadow-claw-rtl-sdr-control-panel",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-control-panel.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-control-panel.js",
+      "digest": "sha256:b3eadbd3097bbaf597ff36836588e1e60c26b2cb9d0101a3410cb95454cc30ca"
+    },
+    {
       "name": "starter-tools",
       "description": "Portable ESM engine logic and tool execution handler for starter-tools.",
       "url": "../../.agents/scripts/starter-tools.js",
@@ -48,10 +61,9 @@
     }
   ],
   "dependencies": {
-    "tools": [
-      "../../.agents/tools/generate_random_number.json"
-    ],
+    "tools": ["../../.agents/tools/generate_random_number.json"],
     "scripts": [
+      "../../.agents/scripts/shadow-claw-rtl-sdr-control-panel.js",
       "../../.agents/scripts/starter-tools.js"
     ]
   }

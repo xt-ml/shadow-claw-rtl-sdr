@@ -1,0 +1,169 @@
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap");
+
+:root,
+.dark,
+.dark-mode {
+  --md-sys-color-primary: rgb(99 205 218);
+  --md-sys-color-primary-container: rgb(0 79 87);
+  --md-sys-color-on-primary: rgb(0 54 60);
+  --md-sys-color-on-primary-container: rgb(147 235 247);
+  --md-sys-color-secondary: rgb(177 202 203);
+  --md-sys-color-secondary-container: rgb(48 74 76);
+  --md-sys-color-on-secondary-container: rgb(204 230 231);
+  --md-sys-color-tertiary: rgb(176 197 232);
+  --md-sys-color-tertiary-container: rgb(52 71 103);
+  --md-sys-color-on-tertiary-container: rgb(212 225 255);
+  --md-sys-color-error: rgb(255 180 171);
+  --md-sys-color-on-error: rgb(105 0 5);
+  --md-sys-color-error-container: rgb(147 0 10);
+  --md-sys-color-on-error-container: rgb(255 218 214);
+  --md-sys-color-background: rgb(12 18 19);
+  --md-sys-color-on-background: rgb(223 228 228);
+  --md-sys-color-surface: rgb(12 18 19);
+  --md-sys-color-on-surface: rgb(223 228 228);
+  --md-sys-color-surface-variant: rgb(59 73 74);
+  --md-sys-color-on-surface-variant: rgb(190 201 201);
+  --md-sys-color-outline: rgb(137 147 148);
+  --md-sys-color-outline-variant: rgb(59 73 74);
+
+  --shadow-claw-font-sans:
+    "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+  --shadow-claw-font-mono: "JetBrains Mono", "Fira Code", monospace;
+  --rtl-sdr-font-display: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+
+  --shadow-claw-bg-primary: var(--md-sys-color-background);
+  --shadow-claw-bg-secondary: rgb(24 31 32);
+  --shadow-claw-bg-tertiary: rgb(36 43 44);
+  --shadow-claw-border-color: var(--md-sys-color-outline-variant);
+  --shadow-claw-accent-primary: var(--md-sys-color-primary);
+  --shadow-claw-accent-secondary: var(--md-sys-color-primary-container);
+  --shadow-claw-accent-hover: var(--md-sys-color-on-primary-container);
+  --shadow-claw-on-primary: var(--md-sys-color-on-primary);
+  --shadow-claw-text-primary: var(--md-sys-color-on-surface);
+  --shadow-claw-text-secondary: var(--md-sys-color-secondary);
+  --shadow-claw-text-tertiary: var(--md-sys-color-outline);
+  --shadow-claw-link: var(--md-sys-color-primary);
+  --shadow-claw-link-hover: var(--md-sys-color-on-primary-container);
+  --shadow-claw-success-color: rgb(92 219 167);
+  --shadow-claw-warning-color: rgb(246 189 96);
+  --shadow-claw-error-color: var(--md-sys-color-error);
+  --shadow-claw-on-error: var(--md-sys-color-on-error);
+  --shadow-claw-important-color: var(--md-sys-color-primary);
+
+  --shadow-claw-radius-s: 0.375rem;
+  --shadow-claw-radius-m: 0.625rem;
+  --shadow-claw-radius-l: 1rem;
+  --shadow-claw-radius-pill: 9999px;
+  --shadow-claw-shadow-sm:
+    0 1px 3px rgba(0, 0, 0, 0.45), 0 0 12px rgba(99, 205, 218, 0.08);
+  --shadow-claw-shadow-md:
+    0 4px 14px rgba(0, 0, 0, 0.5), 0 0 22px rgba(99, 205, 218, 0.12);
+}
+
+body {
+  font-family: var(--shadow-claw-font-sans);
+  background: var(--shadow-claw-bg-primary);
+}
+
+.rtl-sdr-portal,
+.rtl-sdr-workbench {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+}
+
+.rtl-sdr-portal__hero,
+.rtl-sdr-workbench__header {
+  border: 1px solid var(--shadow-claw-border-color);
+  border-radius: var(--shadow-claw-radius-l);
+  background:
+    radial-gradient(
+      circle at 85% 15%,
+      rgba(99, 205, 218, 0.11),
+      transparent 28rem
+    ),
+    var(--shadow-claw-bg-secondary);
+  box-shadow: var(--shadow-claw-shadow-md);
+}
+
+.rtl-sdr-portal__hero {
+  padding: clamp(1.25rem, 5vw, 2.5rem);
+  text-align: center;
+}
+
+.rtl-sdr-portal__title,
+.rtl-sdr-workbench__title {
+  font-family: var(--rtl-sdr-font-display);
+  color: var(--shadow-claw-accent-primary);
+}
+
+.rtl-sdr-portal__subtitle,
+.rtl-sdr-workbench__description {
+  color: var(--shadow-claw-text-secondary);
+  line-height: 1.65;
+}
+
+.rtl-sdr-portal__cta {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.1rem;
+  border-radius: var(--shadow-claw-radius-s);
+  background: var(--shadow-claw-accent-primary);
+  color: var(--shadow-claw-on-primary) !important;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.rtl-sdr-portal__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.rtl-sdr-portal__card {
+  display: flex;
+  min-height: 180px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.1rem;
+  border: 1px solid var(--shadow-claw-border-color);
+  border-radius: var(--shadow-claw-radius-m);
+  background: var(--shadow-claw-bg-secondary);
+}
+
+.rtl-sdr-portal__card h2 {
+  margin-top: 0;
+  color: var(--shadow-claw-text-primary);
+  font-size: 1rem;
+}
+
+.rtl-sdr-portal__card p {
+  color: var(--shadow-claw-text-secondary);
+  line-height: 1.55;
+}
+
+.rtl-sdr-workbench__header {
+  margin-bottom: 1rem;
+  padding: 1.15rem;
+}
+
+.rtl-sdr-workbench__badge {
+  display: inline-block;
+  margin-left: 0.35rem;
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--shadow-claw-border-color);
+  border-radius: var(--shadow-claw-radius-pill);
+  color: var(--shadow-claw-accent-primary);
+  font-size: 0.72rem;
+  vertical-align: middle;
+}
+
+@media (max-width: 640px) {
+  .rtl-sdr-portal__grid {
+    grid-template-columns: 1fr;
+  }
+}

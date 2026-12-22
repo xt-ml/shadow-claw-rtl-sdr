@@ -1,9 +1,12 @@
 {
-  "name": "shadow-claw-template",
+  "name": "shadow-claw-rtl-sdr",
   "version": "1.0.0",
-  "description": "Template repository for creating ShadowClaw-powered progressive web applications and static sites.",
+  "description": "RTL-SDR WebUSB receiver workbench powered by ShadowClaw.",
   "type": "module",
   "scripts": {
+    "build": "npx shadow-claw build --prod",
+    "start": "npx shadow-claw dev --open -y",
+    "dev": "npx shadow-claw dev --open -y",
     "format": "npx -y prettier -w .",
     "test": "node --test test/*.test.mjs"
   },
