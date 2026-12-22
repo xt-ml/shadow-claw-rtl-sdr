@@ -7,9 +7,9 @@ slug: "about"
 
 ## About
 
-This is a content-only site powered by ShadowClaw.
+ShadowClaw RTL-SDR is a browser workbench for RTL2832U-compatible WebUSB SDR dongles.
 
-Replace this file with your own content and add more pages to `pages/main/` (plus optional site or WebVM kiosk settings in `shadow-claw.config.json` and portable recipes in `.well-known/recipes/`).
+It provides live tuning and demodulation, Spectrum and Waterfall views, an I/Q oscilloscope, draggable card layout, VFO controls, SigMF I/Q recording/replay, bookmarks, and browser-safe status surfaces for RDS and ADS-B decoder integration.
 
 ---
 

@@ -1,0 +1,12 @@
+{
+  "name": "rtl_sdr_stop",
+  "description": "Stop RTL-SDR reception. This is a consequential command.",
+  "input_schema": {
+    "type": "object",
+    "properties": {}
+  },
+  "execution": {
+    "type": "javascript",
+    "code": "return {ok:true, state:'stopped'};"
+  }
+}

@@ -5,7 +5,13 @@ updated: "1970-01-01T00:00:00Z"
 slug: "rtl-sdr"
 iframe: false
 scripts:
-  - shadow-claw-rtl-sdr-control-panel
+  - shadow-claw-rtl-sdr-workbench
+  - shadow-claw-rtl-sdr-oscilloscope
+  - shadow-claw-rtl-sdr-spectrum
+  - shadow-claw-rtl-sdr-waterfall
+  - shadow-claw-rtl-sdr-recorder
+  - shadow-claw-rtl-sdr-rds-panel
+  - shadow-claw-rtl-sdr-adsb-panel
 ---
 
 <div class="rtl-sdr-workbench">
@@ -19,5 +25,7 @@ scripts:
       demodulation mode, and listen from this browser.
     </p>
   </header>
-  <shadow-claw-rtl-sdr-control-panel></shadow-claw-rtl-sdr-control-panel>
+  <main class="rtl-sdr-workbench__main">
+    <shadow-claw-rtl-sdr-workbench></shadow-claw-rtl-sdr-workbench>
+  </main>
 </div>

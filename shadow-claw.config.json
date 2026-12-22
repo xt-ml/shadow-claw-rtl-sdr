@@ -37,13 +37,141 @@
     "iframe": false
   },
   "customElements": {
-    "allowedElements": ["shadow-claw-rtl-sdr-control-panel"],
+    "allowedElements": [
+      "shadow-claw-rtl-sdr-control-panel",
+      "shadow-claw-rtl-sdr-workbench",
+      "shadow-claw-rtl-sdr-source",
+      "shadow-claw-rtl-sdr-tuner",
+      "shadow-claw-rtl-sdr-mode",
+      "shadow-claw-rtl-sdr-status",
+      "shadow-claw-rtl-sdr-oscilloscope",
+      "shadow-claw-rtl-sdr-spectrum",
+      "shadow-claw-rtl-sdr-waterfall",
+      "shadow-claw-rtl-sdr-vfo",
+      "shadow-claw-rtl-sdr-recorder",
+      "shadow-claw-rtl-sdr-replay-panel",
+      "shadow-claw-rtl-sdr-bookmarks-panel",
+      "shadow-claw-rtl-sdr-rds-panel",
+      "shadow-claw-rtl-sdr-adsb-panel"
+    ],
     "allowedDomains": ["localhost", "127.0.0.1"],
     "scripts": [
       {
         "id": "shadow-claw-rtl-sdr-control-panel",
         "name": "shadow-claw-rtl-sdr-control-panel",
         "src": "./.agents/scripts/shadow-claw-rtl-sdr-control-panel.js",
+        "global": true,
+        "autoload": true,
+        "hasInit": false
+      },
+      {
+        "id": "shadow-claw-rtl-sdr-oscilloscope",
+        "name": "shadow-claw-rtl-sdr-oscilloscope",
+        "src": "./.agents/scripts/shadow-claw-rtl-sdr-oscilloscope.js",
+        "global": true,
+        "autoload": true,
+        "hasInit": false
+      },
+      {
+        "id": "shadow-claw-rtl-sdr-workbench",
+        "name": "shadow-claw-rtl-sdr-workbench",
+        "src": "./.agents/scripts/shadow-claw-rtl-sdr-workbench.js",
+        "global": true,
+        "autoload": true,
+        "hasInit": false
+      },
+      {
+        "id": "shadow-claw-rtl-sdr-source",
+        "name": "shadow-claw-rtl-sdr-source",
+        "src": "./.agents/scripts/shadow-claw-rtl-sdr-source.js",
+        "global": true,
+        "autoload": true,
+        "hasInit": false
+      },
+      {
+        "id": "shadow-claw-rtl-sdr-tuner",
+        "name": "shadow-claw-rtl-sdr-tuner",
+        "src": "./.agents/scripts/shadow-claw-rtl-sdr-tuner.js",
+        "global": true,
+        "autoload": true,
+        "hasInit": false
+      },
+      {
+        "id": "shadow-claw-rtl-sdr-mode",
+        "name": "shadow-claw-rtl-sdr-mode",
+        "src": "./.agents/scripts/shadow-claw-rtl-sdr-mode.js",
+        "global": true,
+        "autoload": true,
+        "hasInit": false
+      },
+      {
+        "id": "shadow-claw-rtl-sdr-status",
+        "name": "shadow-claw-rtl-sdr-status",
+        "src": "./.agents/scripts/shadow-claw-rtl-sdr-status.js",
+        "global": true,
+        "autoload": true,
+        "hasInit": false
+      },
+      {
+        "id": "shadow-claw-rtl-sdr-spectrum",
+        "name": "shadow-claw-rtl-sdr-spectrum",
+        "src": "./.agents/scripts/shadow-claw-rtl-sdr-spectrum.js",
+        "global": true,
+        "autoload": true,
+        "hasInit": false
+      },
+      {
+        "id": "shadow-claw-rtl-sdr-waterfall",
+        "name": "shadow-claw-rtl-sdr-waterfall",
+        "src": "./.agents/scripts/shadow-claw-rtl-sdr-waterfall.js",
+        "global": true,
+        "autoload": true,
+        "hasInit": false
+      },
+      {
+        "id": "shadow-claw-rtl-sdr-vfo",
+        "name": "shadow-claw-rtl-sdr-vfo",
+        "src": "./.agents/scripts/shadow-claw-rtl-sdr-vfo.js",
+        "global": true,
+        "autoload": true,
+        "hasInit": false
+      },
+      {
+        "id": "shadow-claw-rtl-sdr-recorder",
+        "name": "shadow-claw-rtl-sdr-recorder",
+        "src": "./.agents/scripts/shadow-claw-rtl-sdr-recorder.js",
+        "global": true,
+        "autoload": true,
+        "hasInit": false
+      },
+      {
+        "id": "shadow-claw-rtl-sdr-replay-panel",
+        "name": "shadow-claw-rtl-sdr-replay-panel",
+        "src": "./.agents/scripts/shadow-claw-rtl-sdr-replay-panel.js",
+        "global": true,
+        "autoload": true,
+        "hasInit": false
+      },
+      {
+        "id": "shadow-claw-rtl-sdr-bookmarks-panel",
+        "name": "shadow-claw-rtl-sdr-bookmarks-panel",
+        "src": "./.agents/scripts/shadow-claw-rtl-sdr-bookmarks-panel.js",
+        "global": true,
+        "autoload": true,
+        "hasInit": false
+      },
+      {
+        "id": "shadow-claw-rtl-sdr-rds-panel",
+        "name": "shadow-claw-rtl-sdr-rds-panel",
+        "src": "./.agents/scripts/shadow-claw-rtl-sdr-rds-panel.js",
+        "global": true,
+        "autoload": true,
+        "hasInit": false
+      },
+      {
+        "id": "shadow-claw-rtl-sdr-adsb-panel",
+        "name": "shadow-claw-rtl-sdr-adsb-panel",
+        "src": "./.agents/scripts/shadow-claw-rtl-sdr-adsb-panel.js",
         "global": true,
         "autoload": true,
         "hasInit": false

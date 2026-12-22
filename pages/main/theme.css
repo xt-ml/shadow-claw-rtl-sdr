@@ -3,10 +3,10 @@
 :root,
 .dark,
 .dark-mode {
-  --md-sys-color-primary: rgb(99 205 218);
-  --md-sys-color-primary-container: rgb(0 79 87);
-  --md-sys-color-on-primary: rgb(0 54 60);
-  --md-sys-color-on-primary-container: rgb(147 235 247);
+  --md-sys-color-primary: rgb(188 194 194);
+  --md-sys-color-primary-container: rgb(68 74 74);
+  --md-sys-color-on-primary: rgb(41 46 46);
+  --md-sys-color-on-primary-container: rgb(220 226 226);
   --md-sys-color-secondary: rgb(177 202 203);
   --md-sys-color-secondary-container: rgb(48 74 76);
   --md-sys-color-on-secondary-container: rgb(204 230 231);
@@ -31,6 +31,7 @@
     "Segoe UI", sans-serif;
   --shadow-claw-font-mono: "JetBrains Mono", "Fira Code", monospace;
   --rtl-sdr-font-display: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+  --rtl-sdr-h3-margin: 0;
 
   --shadow-claw-bg-primary: var(--md-sys-color-background);
   --shadow-claw-bg-secondary: rgb(24 31 32);
@@ -45,7 +46,7 @@
   --shadow-claw-text-tertiary: var(--md-sys-color-outline);
   --shadow-claw-link: var(--md-sys-color-primary);
   --shadow-claw-link-hover: var(--md-sys-color-on-primary-container);
-  --shadow-claw-success-color: rgb(92 219 167);
+  --shadow-claw-success-color: rgb(188 194 194);
   --shadow-claw-warning-color: rgb(246 189 96);
   --shadow-claw-error-color: var(--md-sys-color-error);
   --shadow-claw-on-error: var(--md-sys-color-on-error);
@@ -56,9 +57,9 @@
   --shadow-claw-radius-l: 1rem;
   --shadow-claw-radius-pill: 9999px;
   --shadow-claw-shadow-sm:
-    0 1px 3px rgba(0, 0, 0, 0.45), 0 0 12px rgba(99, 205, 218, 0.08);
+    0 1px 3px rgba(0, 0, 0, 0.45), 0 0 12px rgba(188, 194, 194, 0.08);
   --shadow-claw-shadow-md:
-    0 4px 14px rgba(0, 0, 0, 0.5), 0 0 22px rgba(99, 205, 218, 0.12);
+    0 4px 14px rgba(0, 0, 0, 0.5), 0 0 22px rgba(188, 194, 194, 0.12);
 }
 
 body {
@@ -80,7 +81,7 @@ body {
   background:
     radial-gradient(
       circle at 85% 15%,
-      rgba(99, 205, 218, 0.11),
+      rgba(188, 194, 194, 0.11),
       transparent 28rem
     ),
     var(--shadow-claw-bg-secondary);
@@ -149,6 +150,18 @@ body {
 .rtl-sdr-workbench__header {
   margin-bottom: 1rem;
   padding: 1.15rem;
+}
+
+.rtl-sdr-workbench__main {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .rtl-sdr-workbench {
+    max-width: 1440px;
+  }
 }
 
 .rtl-sdr-workbench__badge {

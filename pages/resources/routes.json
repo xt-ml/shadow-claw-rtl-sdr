@@ -5,6 +5,21 @@
     },
     "/pages/main/rtl-sdr.html": {
       "prettyPath": "/main/rtl-sdr/"
+    },
+    "/pages/main/~/content/02-architecture.md": {
+      "prettyPath": "/main/architecture/"
+    },
+    "/pages/main/~/content/03-workbench.md": {
+      "prettyPath": "/main/workbench/"
+    },
+    "/pages/main/~/content/04-recording-replay.md": {
+      "prettyPath": "/main/recording-replay/"
+    },
+    "/pages/main/~/content/05-troubleshooting.md": {
+      "prettyPath": "/main/troubleshooting/"
+    },
+    "/pages/main/~/content/06-attribution.md": {
+      "prettyPath": "/main/attribution/"
     }
   }
 }

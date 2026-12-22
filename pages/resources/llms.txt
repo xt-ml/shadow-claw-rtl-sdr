@@ -8,6 +8,11 @@ Use the workbench in a Chromium-based browser (such as Chrome, Edge, Opera, or S
 
 - [README](https://xt-ml.github.io/shadow-claw-rtl-sdr/README.md): Project setup and local development
 - [AGENTS.md](https://xt-ml.github.io/shadow-claw-rtl-sdr/AGENTS.md): Repository conventions and implementation guidance
+- [Architecture](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/architecture/): Signal pipeline and performance boundaries
+- [Workbench](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/workbench/): Controls, visualizers, and card reordering
+- [Recording & Replay](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/recording-replay/): SigMF capture and replay
+- [Troubleshooting](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/troubleshooting/): WebUSB, audio, replay, and visualizer guidance
+- [Attribution](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/attribution/): Libraries and provenance
 
 ## Pages
 

@@ -6,6 +6,11 @@
 
 RTL2832U WebUSB receiver built with [ShadowClaw](https://xt-ml.github.io/shadow-claw/). The hardware interface is provided by `@jtarrio/webrtlsdr`; live demodulation and audio are provided by `@jtarrio/signals`.
 
+- **Assistant Name**: `ShadowClaw RTL-SDR`
+- **Custom Element Prefix**: `shadow-claw-rtl-sdr-*`
+- **Pinned Workbench**: `pages/main/rtl-sdr.html`
+- **Implementation Language**: Plain JavaScript plus JSDoc
+
 ## Layout
 
 - `pages/main/index.html` — project portal
@@ -17,6 +22,10 @@ RTL2832U WebUSB receiver built with [ShadowClaw](https://xt-ml.github.io/shadow-
 - `shadow-claw.config.json` — site, branding, theme, security, custom-element, and sidebar settings
 - `.agents/skills/`, `.agents/tools/`, `.agents/scripts/` — agent skills, declarative tools, and helper scripts
 - `AGENTS.md`, `README.md` — repository documentation copied to the site root during deployment
+- `.agents/scripts/shadow-claw-rtl-sdr-workbench.js` — receiver lifecycle owner and replay/live source coordinator
+- `.agents/scripts/shadow-claw-rtl-sdr-{source,tuner,mode,status}.js` — hardware and receiver controls
+- `.agents/scripts/shadow-claw-rtl-sdr-{spectrum,waterfall,oscilloscope}.js` — live and replay visualization components
+- `.agents/scripts/shadow-claw-rtl-sdr-{vfo,recorder,replay-panel,bookmarks-panel,rds-panel,adsb-panel}.js` — station and capture components
 
 ## Conventions
 
@@ -27,6 +36,39 @@ RTL2832U WebUSB receiver built with [ShadowClaw](https://xt-ml.github.io/shadow-
 - WebUSB device selection must remain a direct response to a user gesture. Do not introduce WebUSB permission or hardware assumptions during page load.
 - Update `pages/resources/llms.txt`, `robots.txt`, and tests when public pages or routes change.
 - Files in `pages/resources/` override ShadowClaw's defaults for the same root file.
+
+## Subsystem Architecture & Guardrails
+
+1. **Live and Replay Share a Composite Receiver**:
+   - The workbench owns the active `Radio`, `Demodulator`, source provider, and composite `SampleReceiver`.
+   - Live hardware and SigMF replay may replace the radio source, but must continue feeding the same demodulator, scope receiver, spectrum receiver, and recorder receiver.
+   - Replay reads must be paced by capture sample rate and must stop cleanly at EOF.
+   - Replay audio must stop or flush queued Web Audio buffers at EOF or manual stop.
+
+2. **Namespaced Components**:
+   - Every custom element name starts with `shadow-claw-rtl-sdr-`.
+   - Hardware imports stay in the workbench/source boundary.
+   - Spectrum, waterfall, scope, and replay components should receive public I/Q or state data without importing `Radio`, `RtlProvider`, or `Demodulator`.
+   - Keep plain JavaScript and JSDoc; do not introduce TypeScript.
+
+3. **Mobile-First Layout**:
+   - Design stacked first and add desktop layout only with container or viewport enhancements.
+   - Use `@container` with isolated media fallbacks for browsers without container queries.
+   - Use `44px` coarse-pointer targets, `[hidden]`/`.hidden` visibility, and `:focus-visible` outlines.
+   - Every canvas needs a textual readout and an accessible fallback.
+   - Drawer and card order persistence uses localStorage and must survive reload.
+
+4. **Performance**:
+   - Bound RAF scope redraws and I/Q canvas point counts.
+   - Throttle spectrum delivery independently from waterfall history.
+   - Keep waterfall history bounded and avoid per-pixel `fillRect()` loops.
+   - Run FFT work in a worker when available and retain a pure main-thread fallback.
+   - Stop hidden scopes and waterfalls instead of continuing idle canvas work.
+
+5. **Test-Driven Changes**:
+   - Add a focused failing test before implementation.
+   - Keep pure logic, state, DSP, metadata, and encoding tests in `test/*.test.mjs`.
+   - Run `npm test`, then `npm run build`, after behavior changes.
 
 ## Commands
 

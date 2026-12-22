@@ -1,0 +1,20 @@
+{
+  "name": "rtl_sdr_tune",
+  "description": "Tune the RTL-SDR receiver to a center frequency in Hertz. This is a consequential command.",
+  "input_schema": {
+    "type": "object",
+    "required": ["frequency"],
+    "properties": {
+      "frequency": {
+        "type": "number",
+        "minimum": 24000000,
+        "maximum": 1766000000,
+        "description": "Center frequency in Hertz"
+      }
+    }
+  },
+  "execution": {
+    "type": "javascript",
+    "code": "const input=data?JSON.parse(data):{}; const frequency=Number(input.frequency); if(!Number.isFinite(frequency)||frequency<24000000||frequency>1766000000) throw new Error('Frequency must be between 24 and 1766 MHz'); return {ok:true, frequency};"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "rtl_sdr_status",
+  "description": "Return RTL-SDR receiver state, center frequency, sample rate, gain, mode, and source.",
+  "input_schema": {
+    "type": "object",
+    "properties": {}
+  },
+  "execution": {
+    "type": "javascript",
+    "code": "return {ok:true, state:'unknown', frequency:100000000, sampleRate:2048000, gain:null, mode:'WBFM', source:'tuner'};"
+  }
+}

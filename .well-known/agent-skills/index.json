@@ -44,14 +44,194 @@
       "description": "Generate a random integer within a specified range (min through max, inclusive).",
       "url": "../../.agents/tools/generate_random_number.json",
       "digest": "sha256:daf69f22c7c852b10122ef06812f760d97a31dde098450e41a4b4a65549c030c"
+    },
+    {
+      "name": "rtl_sdr_status",
+      "description": "Return RTL-SDR receiver state, center frequency, sample rate, gain, mode, and source.",
+      "url": "../../.agents/tools/rtl_sdr_status.json",
+      "digest": "sha256:9f0643b841fb3054442507bbedca1bc6f031f454e0e82460e0306abe6a3bc447"
+    },
+    {
+      "name": "rtl_sdr_stop",
+      "description": "Stop RTL-SDR reception. This is a consequential command.",
+      "url": "../../.agents/tools/rtl_sdr_stop.json",
+      "digest": "sha256:bbf0c44bbc72efd8ce8c36e20dd299a51bd4b1e0bfa4cdfc5b7a82d2c129bce0"
+    },
+    {
+      "name": "rtl_sdr_tune",
+      "description": "Tune the RTL-SDR receiver to a center frequency in Hertz. This is a consequential command.",
+      "url": "../../.agents/tools/rtl_sdr_tune.json",
+      "digest": "sha256:b71b64e8cb2211f2f01c958adcefef7bf90aa0f8e1b5bf2660074f4ea809996f"
     }
   ],
   "scripts": [
     {
+      "name": "shadow-claw-rtl-sdr-adsb-panel",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-adsb-panel.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-adsb-panel.js",
+      "digest": "sha256:a58d6a109520387bf8c05cd6aa074222855d7aab091cbad4f3bb4658868de08c"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-adsb",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-adsb.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-adsb.js",
+      "digest": "sha256:9f06311534554c32b190ef2d5c08d1ed23745a05f7a91f2e3577df3553ccedd3"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-bookmarks-panel",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-bookmarks-panel.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-bookmarks-panel.js",
+      "digest": "sha256:8eb566759dcbbb688c9350ed0c6e55f20c925bd200ca6256127d5acaf0c52c78"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-bookmarks",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-bookmarks.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-bookmarks.js",
+      "digest": "sha256:5fbea2b940cf08ae02da97c1d0b8b0e87353c9b470b2f806b99785e30132b798"
+    },
+    {
       "name": "shadow-claw-rtl-sdr-control-panel",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-control-panel.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-control-panel.js",
-      "digest": "sha256:b3eadbd3097bbaf597ff36836588e1e60c26b2cb9d0101a3410cb95454cc30ca"
+      "digest": "sha256:00b8bfdad3c452687fda9f3f14470ecdfa37dcd90ca992e9f832c6d533ff9f28"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-fft",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-fft.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-fft.js",
+      "digest": "sha256:a5620013d81fdea7d9c7512543e06f2086789936020aa8c767b17c85691f792c"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-mode",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-mode.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-mode.js",
+      "digest": "sha256:0934ed324cadd1d20793df0a0ac15458aedae314e81a846cc78b29d2dfd4bf82"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-oscilloscope",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-oscilloscope.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-oscilloscope.js",
+      "digest": "sha256:75dc9aea99e28201d326aa8c5ae8fcc40e373bf8834523ce2125a03fc4f9ad98"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-player",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-player.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-player.js",
+      "digest": "sha256:cc29eb7983757931390e20581b47b3f0d0c66ee475dd8701a08061f791ccceef"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-radio-commands",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-radio-commands.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-radio-commands.js",
+      "digest": "sha256:094180c89446732883a2391e2402720b5e7768eb4ab560084a456a29720a51ae"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-rds-panel",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-rds-panel.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-rds-panel.js",
+      "digest": "sha256:bd93a86531ae55751f806edd12a2f9708f7f2d83f401b1509bfbd4b707e2e5cd"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-rds",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-rds.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-rds.js",
+      "digest": "sha256:5b85409f3d8095f5246854d483c16ab62cd23f6f75815b23a7fa4613cdb3624b"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-recorder",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-recorder.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-recorder.js",
+      "digest": "sha256:adfcad0900cc036f27a1fb1f3a7b829107beb323d82f02f9573a83666ba6e821"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-recording",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-recording.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-recording.js",
+      "digest": "sha256:583437a6f1a32ece13839a92b197d17c7939fb03f9aaf0f706a9232c5343ce23"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-replay-panel",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-replay-panel.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-replay-panel.js",
+      "digest": "sha256:f2e702b4714882bc9cebb6edd5d721ef43730d970a29b2807b2ee862e7603166"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-replay",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-replay.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-replay.js",
+      "digest": "sha256:e88d177ee9f1ad324aeb4bc2e341d0fa720bdb1902af0352b3adc95c6b6c8f93"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-scope-math",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-scope-math.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-scope-math.js",
+      "digest": "sha256:3e622b80afbd875bfbdf2ff595851e6ef6e8641c32440780a54c1a2192c27f63"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-source",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-source.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-source.js",
+      "digest": "sha256:78fee142ea4bb6a8582d2ed1c6a4488884b2bbdbadbf9818a1bce84e90b3aeb5"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-spectrum-math",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-spectrum-math.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-spectrum-math.js",
+      "digest": "sha256:f3844426c9b1af1a1db96671a31ef76d16a3ca4e00b039e84032a79ca1d49450"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-spectrum-worker",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-spectrum-worker.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-spectrum-worker.js",
+      "digest": "sha256:cc850c3a8f1273f04fec2113feeba28c8d25c7c5fc5f1d008a43648698f8015f"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-spectrum",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-spectrum.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-spectrum.js",
+      "digest": "sha256:e1e5b6fce45091f6deccd9075a7849abfbbb46a9521539640555bd3d2655dcdf"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-status",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-status.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-status.js",
+      "digest": "sha256:83159f48d92ee3f3e3c0e86338f089e06f1635f4da796ecc29348c51c42b559b"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-test-mocks",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-test-mocks.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-test-mocks.js",
+      "digest": "sha256:307d937024e22247b214426431c5825e38bc8921fb5a6fe8fa05d2961a74503e"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-tuner",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-tuner.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-tuner.js",
+      "digest": "sha256:a48105c16c8083999051f50b41b5ac23327003ecca1e49d1ae08df6b88a71d9f"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-vfo-state",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-vfo-state.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-vfo-state.js",
+      "digest": "sha256:79be98868c1b7b57516db2e12abe086bf4e717cc098a28cdababcb38304b56b2"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-vfo",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-vfo.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-vfo.js",
+      "digest": "sha256:677ef6c890a73dad2aa055da737bd6c3454a25ba0f1ab2733980a9d2ca229189"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-waterfall",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-waterfall.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-waterfall.js",
+      "digest": "sha256:dc43d9276a36387cd4b797d8dc943f86c903b8e08fde7f0cac8c2739c693a931"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-workbench",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-workbench.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-workbench.js",
+      "digest": "sha256:aef6327b692e2fb168e11294cbbf0ffecd6ac34abe7d16a2a13dc5da84006371"
     },
     {
       "name": "starter-tools",
@@ -62,10 +242,40 @@
   ],
   "dependencies": {
     "tools": [
-      "../../.agents/tools/generate_random_number.json"
+      "../../.agents/tools/generate_random_number.json",
+      "../../.agents/tools/rtl_sdr_status.json",
+      "../../.agents/tools/rtl_sdr_stop.json",
+      "../../.agents/tools/rtl_sdr_tune.json"
     ],
     "scripts": [
+      "../../.agents/scripts/shadow-claw-rtl-sdr-adsb-panel.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-adsb.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-bookmarks-panel.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-bookmarks.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-control-panel.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-fft.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-mode.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-oscilloscope.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-player.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-radio-commands.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-rds-panel.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-rds.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-recorder.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-recording.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-replay-panel.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-replay.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-scope-math.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-source.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-spectrum-math.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-spectrum-worker.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-spectrum.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-status.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-test-mocks.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-tuner.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-vfo-state.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-vfo.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-waterfall.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-workbench.js",
       "../../.agents/scripts/starter-tools.js"
     ]
   }
