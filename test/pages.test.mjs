@@ -61,6 +61,11 @@ test("RTL-SDR theme and routes", () => {
     routes.routes["/pages/main/rtl-sdr.html"].prettyPath,
     "/main/rtl-sdr/",
   );
+
+  const index = readFileSync(resolve(ROOT, "pages/main/index.html"), "utf8");
+  assert.ok(index.includes('href="main/rtl-sdr/"'));
+  assert.ok(!index.includes('href="/main/rtl-sdr/"'));
+  assert.ok(index.includes("desktop, mobile, or tablet"));
 });
 
 test("PWA manifest is RTL-SDR branded", () => {
