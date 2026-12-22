@@ -12,7 +12,9 @@
   },
   "keywords": [
     "shadow-claw",
-    "template",
+    "rtl-sdr",
+    "webusb",
+    "software-defined-radio",
     "pwa"
   ],
   "license": "MIT",

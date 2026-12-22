@@ -71,4 +71,47 @@ test("PWA manifest is RTL-SDR branded", () => {
   assert.equal(manifest.start_url, ".");
   assert.equal(manifest.scope, ".");
   assert.equal(manifest.theme_color, "#0f1718");
+  for (const screenshot of manifest.screenshots) {
+    assert.ok(
+      existsSync(resolve(ROOT, "pages/resources", screenshot.src)),
+      `Screenshot must exist: ${screenshot.src}`,
+    );
+  }
+});
+
+test("Published discovery resources are RTL-SDR branded", () => {
+  const llms = readFileSync(resolve(ROOT, "pages/resources/llms.txt"), "utf8");
+  assert.ok(llms.includes("ShadowClaw RTL-SDR"));
+  assert.ok(llms.includes("/main/rtl-sdr/"));
+  assert.ok(llms.includes("Chromium-based browser"));
+  assert.ok(llms.includes("Chrome"));
+  assert.ok(llms.includes("Edge"));
+  assert.ok(llms.includes("Opera"));
+  assert.ok(llms.includes("Samsung Internet"));
+  assert.ok(llms.includes("HTTPS"));
+  assert.ok(llms.includes("localhost"));
+  assert.ok(!llms.includes("shadow-claw-template"));
+
+  const robots = readFileSync(
+    resolve(ROOT, "pages/resources/robots.txt"),
+    "utf8",
+  );
+  assert.ok(
+    robots.includes(
+      "Sitemap: https://xt-ml.github.io/shadow-claw-rtl-sdr/sitemap.xml",
+    ),
+  );
+
+  const notFound = readFileSync(
+    resolve(ROOT, "pages/resources/404.html"),
+    "utf8",
+  );
+  assert.ok(notFound.includes("ShadowClaw RTL-SDR"));
+  assert.ok(notFound.includes("/shadow-claw-rtl-sdr/main/rtl-sdr/"));
+  assert.ok(!notFound.includes("shadow-claw-template"));
+
+  const agents = readFileSync(resolve(ROOT, "AGENTS.md"), "utf8");
+  assert.ok(agents.includes("# AGENTS.md — ShadowClaw RTL-SDR"));
+  assert.ok(agents.includes("@jtarrio/webrtlsdr"));
+  assert.ok(agents.includes("shadow-claw-rtl-sdr-control-panel"));
 });

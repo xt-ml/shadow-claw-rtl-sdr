@@ -1,17 +1,18 @@
-# [ShadowClaw Template](https://xt-ml.github.io/shadow-claw-template/)
+# [ShadowClaw RTL-SDR](https://xt-ml.github.io/shadow-claw-rtl-sdr/)
 
-> Starter template for publishing a static site with ShadowClaw as the build engine. Content lives in `pages/main/`; the included GitHub Actions workflow builds and deploys to GitHub Pages.
+> RTL2832U WebUSB receiver workbench with live audio demodulation, built with ShadowClaw.
+
+Use the workbench in a Chromium-based browser (such as Chrome, Edge, Opera, or Samsung Internet on desktop or Android) over HTTPS or `localhost`. WebUSB must be available, and the user must select the RTL-SDR dongle through the browser.
 
 ## Docs
 
-- [README](https://xt-ml.github.io/shadow-claw-template/README.md): How the template works and local development
-- [AGENTS.md](https://xt-ml.github.io/shadow-claw-template/AGENTS.md): Conventions for AI agents working on a template site
+- [README](https://xt-ml.github.io/shadow-claw-rtl-sdr/README.md): Project setup and local development
+- [AGENTS.md](https://xt-ml.github.io/shadow-claw-rtl-sdr/AGENTS.md): Repository conventions and implementation guidance
 
 ## Pages
 
-- [Home](https://xt-ml.github.io/shadow-claw-template/main)
-- [About](https://xt-ml.github.io/shadow-claw-template/main/about)
-- [Memory](https://xt-ml.github.io/shadow-claw-template/main/memory)
+- [Home](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/)
+- [RTL-SDR WebUSB Workbench](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/rtl-sdr/)
 
 ## Related
 

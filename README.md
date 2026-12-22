@@ -6,6 +6,8 @@
 
 An RTL-SDR WebUSB receiver workbench built with ShadowClaw. The interface is delivered through a namespaced custom element:
 
+[![ShadowClaw RTL-SDR Screenshot](pages/resources/assets/screenshots/shadow-claw-rtl-sdr-1420x934.png)](https://xt-ml.github.io/shadow-claw-rtl-sdr/)
+
 ```html
 <shadow-claw-rtl-sdr-control-panel></shadow-claw-rtl-sdr-control-panel>
 ```

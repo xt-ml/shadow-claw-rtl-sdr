@@ -115,16 +115,16 @@
   "screenshots": [
     {
       "form_factor": "wide",
-      "label": "ShadowClaw Template Workbench",
+      "label": "ShadowClaw RTL-SDR Workbench",
       "sizes": "1024x768",
-      "src": "assets/screenshots/shadow-claw-template-1024x768.png",
+      "src": "assets/screenshots/shadow-claw-rtl-sdr-1420x934.png",
       "type": "image/png"
     },
     {
       "form_factor": "narrow",
-      "label": "ShadowClaw Template Workbench",
+      "label": "ShadowClaw RTL-SDR Workbench",
       "sizes": "731x1045",
-      "src": "assets/screenshots/shadow-claw-template-731x1045.png",
+      "src": "assets/screenshots/shadow-claw-rtl-sdr-1179x2556.png",
       "type": "image/png"
     }
   ]

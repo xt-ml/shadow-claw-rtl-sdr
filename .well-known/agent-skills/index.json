@@ -61,7 +61,9 @@
     }
   ],
   "dependencies": {
-    "tools": ["../../.agents/tools/generate_random_number.json"],
+    "tools": [
+      "../../.agents/tools/generate_random_number.json"
+    ],
     "scripts": [
       "../../.agents/scripts/shadow-claw-rtl-sdr-control-panel.js",
       "../../.agents/scripts/starter-tools.js"
