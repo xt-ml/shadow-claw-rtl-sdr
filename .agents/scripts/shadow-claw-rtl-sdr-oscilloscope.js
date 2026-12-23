@@ -3,11 +3,14 @@ import {
   defineElement,
 } from "shadow-claw/components/shadow-claw-element";
 import {
-  analyzeScopeSamples,
   decimateScopeIq,
   decimateScopeSamples,
-  selectScopeSamples,
+  renderScopeCanvas,
 } from "./shadow-claw-rtl-sdr-scope-math.js";
+import {
+  isElementVisiblyActive,
+  resizeCanvasForDpr,
+} from "./shadow-claw-rtl-sdr-canvas-utils.js";
 
 const STYLES = `
 :host {
@@ -145,6 +148,10 @@ export class ShadowClawRtlSdrOscilloscope extends BaseElement {
     if (typeof window !== "undefined") {
       window.addEventListener("shadow-claw-rtl-sdr-iq", this._onIq);
     }
+    this._onVisibilityChange = () => this.syncLoop();
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", this._onVisibilityChange);
+    }
     if (typeof ResizeObserver !== "undefined") {
       this._resizeObserver = new ResizeObserver(() => this.resizeCanvas());
       this._resizeObserver.observe(this);
@@ -157,6 +164,13 @@ export class ShadowClawRtlSdrOscilloscope extends BaseElement {
     if (this._onIq && typeof window !== "undefined") {
       window.removeEventListener("shadow-claw-rtl-sdr-iq", this._onIq);
       this._onIq = null;
+    }
+    if (this._onVisibilityChange && typeof document !== "undefined") {
+      document.removeEventListener(
+        "visibilitychange",
+        this._onVisibilityChange,
+      );
+      this._onVisibilityChange = null;
     }
     if (this._resizeObserver) {
       this._resizeObserver.disconnect();
@@ -180,6 +194,7 @@ export class ShadowClawRtlSdrOscilloscope extends BaseElement {
             </select>
             <button class="scope__button" id="scope-grid" type="button" aria-pressed="true" title="Hide oscilloscope grid">Hide Grid</button>
             <button class="scope__button" id="scope-pause" type="button" aria-pressed="false">Pause</button>
+            <button class="scope__button" id="scope-focus" type="button" aria-pressed="false" title="Toggle focus view">Focus</button>
           </div>
         </div>
         <canvas
@@ -190,7 +205,7 @@ export class ShadowClawRtlSdrOscilloscope extends BaseElement {
           role="img"
           aria-label="Live radio waveform oscilloscope"
           tabindex="0"
-        ></canvas>
+        >Live radio waveform oscilloscope. See textual readout below.</canvas>
         <div class="scope__readout" id="scope-readout" role="status" aria-live="polite">
           Waiting for I/Q or audio samples
         </div>
@@ -202,6 +217,7 @@ export class ShadowClawRtlSdrOscilloscope extends BaseElement {
     this._modeSelect = this.shadowRoot.getElementById("scope-mode");
     this._gridButton = this.shadowRoot.getElementById("scope-grid");
     this._pauseButton = this.shadowRoot.getElementById("scope-pause");
+    this._focusButton = this.shadowRoot.getElementById("scope-focus");
 
     this._modeSelect.value = this._mode;
     this._modeSelect.addEventListener("change", () => {
@@ -212,6 +228,18 @@ export class ShadowClawRtlSdrOscilloscope extends BaseElement {
     });
     this._pauseButton.addEventListener("click", () => {
       this.paused = !this._paused;
+    });
+    this._focusButton?.addEventListener("click", () => {
+      const pressed = this._focusButton.getAttribute("aria-pressed") === "true";
+      this._focusButton.setAttribute("aria-pressed", String(!pressed));
+      this._focusButton.textContent = pressed ? "Focus" : "Exit focus";
+      this.dispatchEvent(
+        new CustomEvent("rtl-sdr-focus-view", {
+          bubbles: true,
+          composed: true,
+          detail: { target: "scope", focused: !pressed },
+        }),
+      );
     });
 
     this.resizeCanvas();
@@ -286,8 +314,7 @@ export class ShadowClawRtlSdrOscilloscope extends BaseElement {
   syncLoop() {
     if (
       this._paused ||
-      this.hidden ||
-      this.classList?.contains("hidden") ||
+      !isElementVisiblyActive(this) ||
       this._isDrawerClosed()
     ) {
       this.stopLoop();
@@ -300,8 +327,7 @@ export class ShadowClawRtlSdrOscilloscope extends BaseElement {
     const tick = () => {
       if (
         this._paused ||
-        this.hidden ||
-        this.classList?.contains("hidden") ||
+        !isElementVisiblyActive(this) ||
         this._isDrawerClosed()
       ) {
         this._rafId = null;
@@ -326,103 +352,29 @@ export class ShadowClawRtlSdrOscilloscope extends BaseElement {
 
   resizeCanvas() {
     if (!this._canvas) return;
-    const rect = this._canvas.getBoundingClientRect();
-    const cssWidth = rect.width || 280;
-    const cssHeight = rect.height || 180;
-    const ratio = Math.min(2, globalThis.devicePixelRatio || 1);
-    const width = Math.max(1, Math.round(cssWidth * ratio));
-    const height = Math.max(1, Math.round(cssHeight * ratio));
-    if (this._canvas.width !== width || this._canvas.height !== height) {
-      this._canvas.width = width;
-      this._canvas.height = height;
-    }
+    resizeCanvasForDpr(this._canvas, {
+      maxDpr: 2,
+      fallbackWidth: 280,
+      fallbackHeight: 180,
+    });
     this.draw();
   }
 
   draw() {
-    if (!this._canvas || typeof this._canvas.getContext !== "function") return;
-    const context = this._canvas.getContext("2d");
-    if (!context) return;
-
-    const width = this._canvas.width;
-    const height = this._canvas.height;
-    context.clearRect(0, 0, width, height);
-    context.fillStyle =
-      getComputedStyle(this).getPropertyValue("--scope-bg").trim() || "#0c1213";
-    context.fillRect(0, 0, width, height);
-
-    if (this._grid) {
-      context.strokeStyle = "rgba(188, 194, 194, 0.16)";
-      context.lineWidth = 1;
-      context.beginPath();
-      for (let column = 1; column < 10; column += 1) {
-        const x = (column / 10) * width;
-        context.moveTo(x, 0);
-        context.lineTo(x, height);
-      }
-      for (let row = 1; row < 8; row += 1) {
-        const y = (row / 8) * height;
-        context.moveTo(0, y);
-        context.lineTo(width, y);
-      }
-      context.stroke();
-
-      context.strokeStyle = "rgba(223, 228, 228, 0.32)";
-      context.lineWidth = 1.5;
-      context.beginPath();
-      context.moveTo(0, height / 2);
-      context.lineTo(width, height / 2);
-      context.moveTo(width / 2, 0);
-      context.lineTo(width / 2, height);
-      context.stroke();
-    }
-
-    const samples = selectScopeSamples(
-      this._mode,
-      this._i,
-      this._q,
-      this._audio,
-    );
-    const stats = analyzeScopeSamples(decimateScopeSamples(samples, 2048));
-    context.strokeStyle =
-      getComputedStyle(this).getPropertyValue("--scope-accent").trim() ||
-      "#bcc2c2";
-    context.lineWidth = Math.max(1.5, width / 280);
-
-    if (this._mode === "constellation") {
-      context.beginPath();
-      const pair = decimateScopeIq(this._i, this._q, 2048);
-      const count = Math.min(pair.i.length, pair.q.length);
-      for (let index = 0; index < count; index += 1) {
-        const x = width / 2 + pair.i[index] * width * 0.44;
-        const y = height / 2 - pair.q[index] * height * 0.44;
-        if (index === 0) context.moveTo(x, y);
-        else context.lineTo(x, y);
-      }
-      context.stroke();
-    } else if (samples.length > 0) {
-      const plotted = decimateScopeSamples(samples, 2048);
-      context.beginPath();
-      for (let index = 0; index < plotted.length; index += 1) {
-        const x = (index / Math.max(1, plotted.length - 1)) * width;
-        const y =
-          height / 2 -
-          Math.max(-1, Math.min(1, plotted[index])) * height * 0.44;
-        if (index === 0) context.moveTo(x, y);
-        else context.lineTo(x, y);
-      }
-      context.stroke();
-    }
-
+    if (!this._canvas) return;
+    const style =
+      typeof getComputedStyle === "function" ? getComputedStyle(this) : null;
+    const result = renderScopeCanvas(this._canvas, {
+      mode: this._mode,
+      i: this._i,
+      q: this._q,
+      audio: this._audio,
+      grid: this._grid,
+      background: style?.getPropertyValue("--scope-bg").trim() || "#0c1213",
+      accent: style?.getPropertyValue("--scope-accent").trim() || "#bcc2c2",
+    });
     if (this._readout) {
-      if (stats.count === 0) {
-        this._readout.textContent = "Waiting for I/Q or audio samples";
-      } else {
-        this._readout.textContent =
-          `Peak ${stats.peak.toFixed(3)} · RMS ${stats.rms.toFixed(3)} · ` +
-          `Range ${stats.minimum.toFixed(3)} to ${stats.maximum.toFixed(3)} · ` +
-          (stats.clipped ? "Clipping" : "No clipping");
-      }
+      this._readout.textContent = result.readout;
     }
   }
 }

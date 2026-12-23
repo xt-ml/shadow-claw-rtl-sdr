@@ -1,0 +1,22 @@
+{
+  "name": "rtl_sdr_record",
+  "description": "Validate and prepare SigMF IQ recording parameters (manual or timed capture).",
+  "annotations": {
+    "readOnlyHint": false,
+    "consequentialHint": true
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["action"],
+    "properties": {
+      "action": { "type": "string", "enum": ["start", "stop", "estimate"] },
+      "format": { "type": "string", "enum": ["ci8", "ci16_le", "cf32_le"] },
+      "durationSeconds": { "type": "number", "minimum": 1, "maximum": 3600 },
+      "sampleRate": { "type": "number", "minimum": 240000, "maximum": 3200000 }
+    }
+  },
+  "execution": {
+    "type": "javascript",
+    "code": "const input=data?JSON.parse(data):{}; const fmt=input.format||'ci8'; const sr=Number(input.sampleRate)||2048000; const dur=Number(input.durationSeconds)||5; const bpc=fmt==='ci8'?2:fmt==='ci16_le'?4:8; if(!['start','stop','estimate'].includes(input.action)){return {ok:false, error:'Unsupported record action'};} return {ok:true, action:input.action, format:fmt, estimatedBytes:Math.round(sr*dur*bpc)};"
+  }
+}

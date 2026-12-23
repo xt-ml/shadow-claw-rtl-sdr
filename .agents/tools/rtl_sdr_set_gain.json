@@ -1,0 +1,21 @@
+{
+  "name": "rtl_sdr_set_gain",
+  "description": "Set RTL-SDR RF gain in dB, or \"auto\" for automatic gain control.",
+  "annotations": {
+    "readOnlyHint": false,
+    "consequentialHint": true
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["gain"],
+    "properties": {
+      "gain": {
+        "description": "Gain in dB (0..50) or 'auto' for automatic gain."
+      }
+    }
+  },
+  "execution": {
+    "type": "javascript",
+    "code": "const input=data?JSON.parse(data):{}; if(input.gain==='auto'||input.gain===null){return {ok:true, gain:null, mode:'auto'};} const g=Number(input.gain); if(!Number.isFinite(g)||g<0||g>50){return {ok:false, error:'Gain must be between 0 and 50 dB or auto'};} return {ok:true, gain:g, mode:'manual'};"
+  }
+}

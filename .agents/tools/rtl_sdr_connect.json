@@ -1,0 +1,16 @@
+{
+  "name": "rtl_sdr_connect",
+  "description": "Request WebUSB connection instructions. Never triggers WebUSB permission without a direct user gesture.",
+  "annotations": {
+    "readOnlyHint": false,
+    "consequentialHint": true
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {}
+  },
+  "execution": {
+    "type": "javascript",
+    "code": "return {ok:false, error:'WebUSB device selection requires a direct user gesture. Click \"Connect and receive\" in the RTL-SDR Source drawer.'};"
+  }
+}

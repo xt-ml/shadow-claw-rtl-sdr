@@ -1,0 +1,16 @@
+{
+  "name": "rtl_sdr_undo",
+  "description": "Revert the last consequential agent tuning or mode change in the active RTL-SDR workbench.",
+  "annotations": {
+    "readOnlyHint": false,
+    "consequentialHint": true
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {}
+  },
+  "execution": {
+    "type": "javascript",
+    "code": "return {ok:true, action:'undo', note:'Dispatched via BroadcastChannel bridge to active RTL-SDR workbench when open.'};"
+  }
+}

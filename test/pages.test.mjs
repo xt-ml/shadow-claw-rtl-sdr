@@ -429,3 +429,90 @@ test("Published discovery resources are RTL-SDR branded", () => {
   assert.ok(agents.includes("@jtarrio/webrtlsdr"));
   assert.ok(agents.includes("shadow-claw-rtl-sdr-control-panel"));
 });
+
+test("RTL-SDR workbench includes settings persistence, resizable dock, focus view, and reset dialogs", () => {
+  const workbench = readFileSync(
+    resolve(ROOT, ".agents/scripts/shadow-claw-rtl-sdr-workbench.js"),
+    "utf8",
+  );
+  assert.match(workbench, /role="separator"/);
+  assert.match(workbench, /aria-orientation="vertical"/);
+  assert.match(workbench, /dock-splitter/);
+  assert.match(workbench, /reset-view/);
+  assert.match(workbench, /reset-receiver/);
+  assert.match(workbench, /reset-dialog/);
+  assert.match(workbench, /\.hidden/);
+  assert.match(workbench, /loadSettings/);
+  assert.match(workbench, /workbench__focused/);
+  assert.match(workbench, /@container \(min-width: 1024px\)/);
+  assert.ok(
+    existsSync(resolve(ROOT, ".agents/scripts/shadow-claw-rtl-sdr-types.js")),
+  );
+  assert.ok(
+    existsSync(
+      resolve(ROOT, ".agents/scripts/shadow-claw-rtl-sdr-canvas-utils.js"),
+    ),
+  );
+  assert.ok(
+    existsSync(
+      resolve(ROOT, ".agents/scripts/shadow-claw-rtl-sdr-settings.js"),
+    ),
+  );
+  assert.ok(existsSync(resolve(ROOT, ".agents/skills/rtl-sdr/SKILL.md")));
+});
+
+test("Agentic SDR UI strip, BroadcastChannel bridge cleanup, Demo RF source, and CubeHelix are wired", () => {
+  const workbench = readFileSync(
+    resolve(ROOT, ".agents/scripts/shadow-claw-rtl-sdr-workbench.js"),
+    "utf8",
+  );
+  assert.match(workbench, /id="agent-control-strip"/);
+  assert.match(workbench, /id="agent-undo"/);
+  assert.match(workbench, /id="agent-lock"/);
+  assert.match(workbench, /createAgentBridge/);
+  assert.match(workbench, /_agentBridge\?\.close\(\)/);
+  assert.match(workbench, /SyntheticRfSourceProvider/);
+  assert.match(workbench, /rtl-sdr-demo-start/);
+  assert.match(workbench, /shiftFrequency/);
+  assert.match(workbench, /ENABLE_RDS_ADSB_DECODERS\s*=\s*false/);
+
+  const spectrum = readFileSync(
+    resolve(ROOT, ".agents/scripts/shadow-claw-rtl-sdr-spectrum.js"),
+    "utf8",
+  );
+  assert.match(spectrum, /cubehelix/);
+  assert.match(spectrum, /db-gradient/);
+  assert.match(spectrum, /pan-slider/);
+  assert.match(spectrum, /computePassbandDrag/);
+
+  const waterfall = readFileSync(
+    resolve(ROOT, ".agents/scripts/shadow-claw-rtl-sdr-waterfall.js"),
+    "utf8",
+  );
+  assert.match(waterfall, /shiftWaterfallHistory/);
+  assert.match(waterfall, /sliceSpectrumForView/);
+});
+
+test("Every custom element exposes accessible names, live status, and responsive rules", () => {
+  const components = [
+    "shadow-claw-rtl-sdr-source.js",
+    "shadow-claw-rtl-sdr-tuner.js",
+    "shadow-claw-rtl-sdr-mode.js",
+    "shadow-claw-rtl-sdr-status.js",
+    "shadow-claw-rtl-sdr-spectrum.js",
+    "shadow-claw-rtl-sdr-waterfall.js",
+    "shadow-claw-rtl-sdr-oscilloscope.js",
+    "shadow-claw-rtl-sdr-vfo.js",
+    "shadow-claw-rtl-sdr-recorder.js",
+    "shadow-claw-rtl-sdr-replay-panel.js",
+    "shadow-claw-rtl-sdr-bookmarks-panel.js",
+  ];
+  for (const file of components) {
+    const content = readFileSync(
+      resolve(ROOT, ".agents/scripts", file),
+      "utf8",
+    );
+    assert.match(content, /aria-label(ledby)?=/, file);
+    assert.match(content, /box-sizing:\s*border-box/, file);
+  }
+});

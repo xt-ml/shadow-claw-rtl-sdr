@@ -1,0 +1,32 @@
+{
+  "name": "rtl_sdr_set_mode",
+  "description": "Validate and prepare demodulation mode settings (WBFM, NBFM, AM, USB, LSB, CW) with optional bandwidth and squelch.",
+  "annotations": {
+    "readOnlyHint": false,
+    "consequentialHint": true
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["mode"],
+    "properties": {
+      "mode": {
+        "type": "string",
+        "enum": ["WBFM", "NBFM", "AM", "USB", "LSB", "CW"]
+      },
+      "bandwidth": {
+        "type": "number",
+        "minimum": 50,
+        "maximum": 500000
+      },
+      "squelch": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 1
+      }
+    }
+  },
+  "execution": {
+    "type": "javascript",
+    "code": "const input=data?JSON.parse(data):{}; const valid=['WBFM','NBFM','AM','USB','LSB','CW']; const mode=String(input.mode||'').toUpperCase(); if(!valid.includes(mode)){return {ok:false, error:'Unsupported demodulation mode'};} return {ok:true, mode, bandwidth:input.bandwidth??null, squelch:input.squelch??0};"
+  }
+}

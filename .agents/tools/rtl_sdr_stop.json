@@ -1,6 +1,10 @@
 {
   "name": "rtl_sdr_stop",
   "description": "Stop RTL-SDR reception. This is a consequential command.",
+  "annotations": {
+    "readOnlyHint": false,
+    "consequentialHint": true
+  },
   "input_schema": {
     "type": "object",
     "properties": {}

@@ -4,9 +4,14 @@ import {
 } from "shadow-claw/components/shadow-claw-element";
 import {
   decimateSpectrum,
-  waterfallBandHeight,
-  waterfallRowHeight,
+  renderWaterfallImageData,
+  shiftWaterfallHistory,
+  sliceSpectrumForView,
 } from "./shadow-claw-rtl-sdr-spectrum-math.js";
+import {
+  isElementVisiblyActive,
+  resizeCanvasForDpr,
+} from "./shadow-claw-rtl-sdr-canvas-utils.js";
 
 const STYLES = `
 :host { display: block; width: 100%; container-type: inline-size; }
@@ -20,7 +25,7 @@ h3 { margin: var(--rtl-sdr-h3-margin, 0); }
 }
 .waterfall__title { margin: 0; color: var(--shadow-claw-accent-primary, #bcc2c2); font-size: .86rem; }
 .waterfall__header { display: flex; align-items: center; gap: .35rem; min-width: 0; }
-.waterfall__actions { margin-left: auto; display: flex; align-items: center; }
+.waterfall__actions { margin-left: auto; display: flex; align-items: center; gap: .4rem; }
 .waterfall__pause {
   min-height: 44px;
   border: 1px solid var(--shadow-claw-border-color, #3b494a);
@@ -67,16 +72,35 @@ export class ShadowClawRtlSdrWaterfall extends BaseElement {
     super();
     this.attachShadow({ mode: "open" });
     this.history = [];
+    this.capacity = 64;
+    this.dbFloor = -100;
+    this.dbCeiling = -20;
+    this.palette = "neutral";
+    this.zoom = 1;
+    this.panHz = 0;
+    this.centerFrequency = 100000000;
+    this.sampleRate = 2048000;
     this._frameTimer = null;
     this._pendingDetail = null;
-    this._paused = false;
     this._paused = false;
   }
 
   connectedCallback() {
     this.render();
     this._onFrame = (event) => this.addFrame(event.detail);
+    this._onVisibilityChange = () => {
+      if (!isElementVisiblyActive(this) && this._frameTimer !== null) {
+        clearTimeout(this._frameTimer);
+        this._frameTimer = null;
+        this._pendingDetail = null;
+      } else if (isElementVisiblyActive(this)) {
+        this.draw();
+      }
+    };
     window.addEventListener("shadow-claw-rtl-sdr-spectrum", this._onFrame);
+    if (typeof document !== "undefined") {
+      document.addEventListener("visibilitychange", this._onVisibilityChange);
+    }
   }
 
   disconnectedCallback() {
@@ -87,6 +111,79 @@ export class ShadowClawRtlSdrWaterfall extends BaseElement {
     if (this._onFrame) {
       window.removeEventListener("shadow-claw-rtl-sdr-spectrum", this._onFrame);
       this._onFrame = null;
+    }
+    if (this._onVisibilityChange && typeof document !== "undefined") {
+      document.removeEventListener(
+        "visibilitychange",
+        this._onVisibilityChange,
+      );
+      this._onVisibilityChange = null;
+    }
+    if (this._resizeObserver) {
+      this._resizeObserver.disconnect();
+      this._resizeObserver = null;
+    }
+  }
+
+  /**
+   * Sync display options from workbench or spectrum settings.
+   * @param {{ dbFloor?: number, dbCeiling?: number, palette?: "neutral" | "warm" | "cool", waterfallDepth?: number }} settings
+   */
+  setSettings(settings = {}) {
+    if (Number.isFinite(Number(settings.dbFloor))) {
+      this.dbFloor = Number(settings.dbFloor);
+    }
+    if (Number.isFinite(Number(settings.dbCeiling))) {
+      this.dbCeiling = Number(settings.dbCeiling);
+    }
+    if (["neutral", "warm", "cool", "cubehelix"].includes(settings.palette)) {
+      this.palette = settings.palette;
+    }
+    if (Number.isFinite(Number(settings.zoom))) {
+      this.zoom = Math.max(1, Math.min(16, Number(settings.zoom)));
+    }
+    if (Number.isFinite(Number(settings.panHz))) {
+      this.panHz = Number(settings.panHz);
+    }
+    if (
+      Number.isFinite(Number(settings.waterfallDepth)) &&
+      Number(settings.waterfallDepth) > 0
+    ) {
+      this.capacity = Math.max(
+        16,
+        Math.min(128, Math.round(Number(settings.waterfallDepth))),
+      );
+      if (this.history.length > this.capacity) {
+        this.history = this.history.slice(this.history.length - this.capacity);
+      }
+    }
+    this.draw();
+  }
+
+  /**
+   * Shift existing waterfall rows horizontally when tuning to a new center
+   * frequency so prior signals remain aligned with their RF frequency.
+   * @param {number} newCenterFrequency
+   * @param {number} [sampleRate]
+   */
+  shiftFrequency(newCenterFrequency, sampleRate = this.sampleRate) {
+    const nextFreq = Number(newCenterFrequency);
+    if (!Number.isFinite(nextFreq) || nextFreq <= 0) return;
+    if (this.centerFrequency && sampleRate > 0 && this.history.length) {
+      const delta = nextFreq - this.centerFrequency;
+      if (delta !== 0) {
+        this.history = shiftWaterfallHistory(
+          this.history,
+          delta,
+          sampleRate,
+          this.dbFloor,
+        );
+        this.draw();
+      }
+    }
+    this.centerFrequency = nextFreq;
+    if (Number.isFinite(Number(sampleRate)) && Number(sampleRate) > 0) {
+      this.sampleRate = Number(sampleRate);
     }
   }
 
@@ -132,7 +229,7 @@ export class ShadowClawRtlSdrWaterfall extends BaseElement {
           role="img"
           aria-label="Time history frequency waterfall"
           tabindex="0"
-        ></canvas>
+        >Time history frequency waterfall. See frame count readout below.</canvas>
         <div class="waterfall__status" id="waterfall-status" role="status" aria-live="polite">
           Waiting for waterfall data
         </div>
@@ -151,92 +248,108 @@ export class ShadowClawRtlSdrWaterfall extends BaseElement {
     this.resizeCanvas();
   }
 
+  _updateIntervalMs() {
+    if (
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return 500;
+    }
+    return 100;
+  }
+
   addFrame(detail) {
-    if (this.hidden || this.classList?.contains("hidden")) return;
+    if (!isElementVisiblyActive(this)) return;
     if (this._paused) return;
-    if (!(detail?.spectrum instanceof Float32Array)) return;
+    if (
+      !(detail?.spectrum instanceof Float32Array) ||
+      !detail.spectrum.length
+    ) {
+      return;
+    }
     this._pendingDetail = detail;
     if (this._frameTimer !== null) return;
     this._frameTimer = setTimeout(() => {
       this._frameTimer = null;
       const pending = this._pendingDetail;
       this._pendingDetail = null;
-      if (!pending) return;
+      if (!pending || !isElementVisiblyActive(this) || this._paused) return;
       const width = this._canvas?.width || 280;
+      const cf = Number(pending.centerFrequency) || this.centerFrequency;
+      const sr = Number(pending.sampleRate) || this.sampleRate;
+      if (cf !== this.centerFrequency && this.history.length) {
+        this.history = shiftWaterfallHistory(
+          this.history,
+          cf - this.centerFrequency,
+          sr,
+          this.dbFloor,
+        );
+      }
+      this.centerFrequency = cf;
+      this.sampleRate = sr;
       this.history.push(decimateSpectrum(pending.spectrum, width));
-      if (this.history.length > 64) this.history.shift();
+      if (this.history.length > this.capacity) this.history.shift();
       this.draw();
-    }, 100);
+    }, this._updateIntervalMs());
   }
 
   resizeCanvas() {
     if (!this._canvas) return;
-    const rect = this._canvas.getBoundingClientRect();
-    const ratio = 1;
-    const width = Math.max(1, Math.round((rect.width || 280) * ratio));
-    const height = Math.max(1, Math.round((rect.height || 220) * ratio));
-    if (this._canvas.width !== width || this._canvas.height !== height) {
-      this._canvas.width = width;
-      this._canvas.height = height;
-    }
+    resizeCanvasForDpr(this._canvas, {
+      maxDpr: 1,
+      fallbackWidth: 280,
+      fallbackHeight: 220,
+    });
     this.draw();
-  }
-
-  colorForDb(db) {
-    const normalized = Math.max(0, Math.min(1, (db + 100) / 80));
-    const level = Math.round(24 + normalized * 191);
-    return `rgb(${level}, ${level}, ${level})`;
   }
 
   draw() {
     if (!this._canvas) return;
-    const context = this._canvas.getContext("2d");
-    if (!context) return;
+    const context =
+      typeof this._canvas.getContext === "function"
+        ? this._canvas.getContext("2d")
+        : null;
+    if (!context) {
+      if (this._status) {
+        this._status.textContent =
+          "Canvas 2D context unavailable; waterfall disabled";
+      }
+      return;
+    }
     const width = this._canvas.width;
     const height = this._canvas.height;
-    context.fillStyle =
-      getComputedStyle(this)
-        .getPropertyValue("--shadow-claw-bg-primary")
-        .trim() || "#0c1213";
-    context.fillRect(0, 0, width, height);
+    const visibleHistory =
+      this.zoom > 1
+        ? this.history.map((row) =>
+            decimateSpectrum(
+              sliceSpectrumForView(
+                row,
+                this.centerFrequency,
+                this.sampleRate,
+                this.zoom,
+                this.panHz,
+              ),
+              width,
+            ),
+          )
+        : this.history;
+    renderWaterfallImageData(context, visibleHistory, {
+      width,
+      height,
+      capacity: this.capacity,
+      dbFloor: this.dbFloor,
+      dbCeiling: this.dbCeiling,
+      palette: this.palette,
+    });
+    if (!this._status) return;
     if (!this.history.length) {
       this._status.textContent = "Waiting for waterfall data";
       return;
     }
-
-    const capacity = 64;
-    const historyLength = Math.min(capacity, this.history.length);
-    const rowHeight = waterfallRowHeight(height, capacity);
-    const bandHeight = waterfallBandHeight(height, historyLength, capacity);
-    const bandTop = Math.max(0, height - bandHeight);
-    for (
-      let historyIndex = 0;
-      historyIndex < historyLength;
-      historyIndex += 1
-    ) {
-      const row =
-        this.history[this.history.length - historyLength + historyIndex];
-      const image = context.createImageData(width, 1);
-      for (let index = 0; index < width; index += 1) {
-        const db = row[index] ?? -Infinity;
-        const normalized = Math.max(0, Math.min(1, (db + 100) / 80));
-        const level = Math.round(24 + normalized * 191);
-        image.data[index * 4] = level;
-        image.data[index * 4 + 1] = level;
-        image.data[index * 4 + 2] = level;
-        image.data[index * 4 + 3] = 255;
-      }
-      const destinationStart = Math.round(bandTop + historyIndex * rowHeight);
-      const destinationEnd = Math.round(
-        bandTop + (historyIndex + 1) * rowHeight,
-      );
-      for (let y = destinationStart; y < destinationEnd && y < height; y += 1) {
-        context.putImageData(image, 0, y);
-      }
-    }
     this._status.textContent = this._paused
-      ? `Paused · ${this.history.length} of 64 waterfall frames`
-      : `${this.history.length} of 64 waterfall frames`;
+      ? `Paused · ${this.history.length} of ${this.capacity} waterfall frames`
+      : `${this.history.length} of ${this.capacity} waterfall frames`;
   }
 }
 

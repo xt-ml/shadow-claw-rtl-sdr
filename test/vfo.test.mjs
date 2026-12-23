@@ -52,3 +52,39 @@ test("VFO capture-span validation checks center and bandwidth", () => {
   assert.equal(isVfoInBandwidth(102000000, 100000000, 2048000, 150000), false);
   assert.equal(isVfoInBandwidth(100500000, 100000000, 2048000, 150000), true);
 });
+
+test("snapFrequency, applyFrequencyOffset, and duplicate detection work accurately", async () => {
+  const {
+    snapFrequency,
+    applyFrequencyOffset,
+    hasDuplicateVfoFrequency,
+    normalizeVfoList,
+  } = await import("../.agents/scripts/shadow-claw-rtl-sdr-vfo-state.js");
+
+  assert.equal(snapFrequency(100123456, 10000), 100120000);
+  assert.equal(snapFrequency(100126000, 10000), 100130000);
+  assert.equal(snapFrequency(100123456, 0), 100123456);
+
+  assert.equal(applyFrequencyOffset(145500000, -120000000), 25500000);
+  assert.equal(applyFrequencyOffset(100000000, 10000), 100010000);
+
+  const list = [
+    createVfo({ id: "vfo-1", frequency: 100000000 }),
+    createVfo({ id: "vfo-2", frequency: 145500000 }),
+  ];
+  assert.equal(hasDuplicateVfoFrequency(list, 100000000, "vfo-2"), true);
+  assert.equal(hasDuplicateVfoFrequency(list, 100000000, "vfo-1"), false);
+  assert.equal(hasDuplicateVfoFrequency(list, 101500000, "vfo-2"), false);
+
+  const recovered = normalizeVfoList([
+    { id: "vfo-ok", frequency: 98500000, mode: "WBFM", bandwidth: 150000 },
+    { id: "vfo-bad", frequency: 123 },
+    null,
+  ]);
+  assert.equal(recovered.length, 1);
+  assert.equal(recovered[0].id, "vfo-ok");
+
+  const fallback = normalizeVfoList("corrupt", 101100000);
+  assert.equal(fallback.length, 1);
+  assert.equal(fallback[0].frequency, 101100000);
+});

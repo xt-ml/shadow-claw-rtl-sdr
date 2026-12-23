@@ -26,6 +26,10 @@ RTL2832U WebUSB receiver built with [ShadowClaw](https://xt-ml.github.io/shadow-
 - `.agents/scripts/shadow-claw-rtl-sdr-{source,tuner,mode,status}.js` — hardware and receiver controls
 - `.agents/scripts/shadow-claw-rtl-sdr-{spectrum,waterfall,oscilloscope}.js` — live and replay visualization components
 - `.agents/scripts/shadow-claw-rtl-sdr-{vfo,recorder,replay-panel,bookmarks-panel,rds-panel,adsb-panel}.js` — station and capture components
+- `.agents/scripts/shadow-claw-rtl-sdr-{types,canvas-utils,settings}.js` — shared JSDoc typedefs, DPR/visibility helpers, and versioned localStorage settings
+- `.agents/scripts/shadow-claw-rtl-sdr-{synthetic-source,signal-analysis,agent-bridge}.js` — zero-hardware Demo RF source, peak/SNR/band-plan analysis, and `BroadcastChannel` RPC bridge
+- `.agents/scripts/shadow-claw-rtl-sdr-{radio-commands,spectrum-math,spectrum-worker,scope-math,vfo-state,recording,replay,bookmarks,rds,adsb,player,fft,number-drag}.js` — pure helper, DSP, worker, state, and codec modules
+- `.agents/tools/rtl_sdr_*.json` and `.agents/skills/rtl-sdr*/SKILL.md` — 14 annotated Agentic SDR tools and 5 declarative skills
 
 ## Conventions
 
@@ -41,7 +45,7 @@ RTL2832U WebUSB receiver built with [ShadowClaw](https://xt-ml.github.io/shadow-
 
 1. **Live and Replay Share a Composite Receiver**:
    - The workbench owns the active `Radio`, `Demodulator`, source provider, and composite `SampleReceiver`.
-   - Live hardware and SigMF replay may replace the radio source, but must continue feeding the same demodulator, scope receiver, spectrum receiver, and recorder receiver.
+   - Live hardware, `SyntheticRfSourceProvider` (Demo RF), and SigMF replay may replace the radio source, but must continue feeding the same demodulator, scope receiver, spectrum receiver, and recorder receiver.
    - Replay reads must be paced by capture sample rate and must stop cleanly at EOF.
    - Replay audio must stop or flush queued Web Audio buffers at EOF or manual stop.
 
@@ -69,6 +73,12 @@ RTL2832U WebUSB receiver built with [ShadowClaw](https://xt-ml.github.io/shadow-
    - Add a focused failing test before implementation.
    - Keep pure logic, state, DSP, metadata, and encoding tests in `test/*.test.mjs`.
    - Run `npm test`, then `npm run build`, after behavior changes.
+
+6. **Agentic SDR & Operator Safety**:
+   - Agent tools communicate with the open workbench over `BroadcastChannel("shadow-claw-rtl-sdr")` with offline/timeout degradation.
+   - `rtl_sdr_connect` must never bypass the WebUSB user-gesture requirement; return a user-gesture notice instead.
+   - Consequential agent actions record a snapshot for single-step **Undo** in the operator control strip.
+   - The persisted `agentReadOnly` lock (**Agent: Read-only**) must block all mutating agent commands while allowing read-only inspection.
 
 ## Commands
 

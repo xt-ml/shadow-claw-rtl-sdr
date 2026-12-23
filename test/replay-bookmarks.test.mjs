@@ -77,3 +77,70 @@ test("Replay receiver blocks retain I/Q data for scope and spectrum", () => {
   assert.equal(q.length, 3);
   assert.notEqual(i, q);
 });
+
+test("SigMF replay supports seek clamping, pause/resume, and playback rate", async () => {
+  const data = new Int8Array([-128, 0, 0, 0, 64, 0, 127, 0]).buffer; // 4 complex samples
+  const source = new SigMfReplaySource(data, "ci8", 100000000, 2048000);
+  await source.startReceiving();
+
+  assert.equal(source.seekToSample(-10), 0);
+  assert.equal(source.seekToSample(2), 2);
+  const block = await source.readSamples(1);
+  assert.ok(Math.abs(block.I[0] - 0.5) < 0.001);
+
+  assert.equal(source.seekToSample(999), 4);
+  assert.equal(source.setPlaybackRate(2), 2);
+  assert.equal(source.setPlaybackRate(99), 4);
+  assert.equal(source.setPlaybackRate(0.1), 0.25);
+
+  source.pause();
+  assert.equal(source.paused, true);
+  source.resume();
+  assert.equal(source.paused, false);
+});
+
+test("bookmarks support color, search filter, sample presets, and safe JSON import/export", async () => {
+  const {
+    SAMPLE_STATION_PRESETS,
+    exportBookmarksJson,
+    filterBookmarks,
+    parseImportedBookmarks,
+  } = await import("../.agents/scripts/shadow-claw-rtl-sdr-bookmarks.js");
+
+  assert.ok(SAMPLE_STATION_PRESETS.length >= 4);
+  assert.ok(SAMPLE_STATION_PRESETS.every((p) => p.sample === true));
+
+  const custom = createBookmark({
+    id: "wx-162",
+    label: "NOAA Weather",
+    frequency: 162550000,
+    mode: "NBFM",
+    color: "#8ec5ff",
+  });
+  assert.equal(custom.color, "#8ec5ff");
+
+  assert.equal(
+    filterBookmarks([custom, ...SAMPLE_STATION_PRESETS], "162.55").length >= 1,
+    true,
+  );
+  assert.equal(filterBookmarks([custom], "aviation").length, 0);
+
+  const json = exportBookmarksJson([custom]);
+  const imported = parseImportedBookmarks(json);
+  assert.equal(imported.length, 1);
+  assert.equal(imported[0].id, "wx-162");
+  assert.equal(imported[0].color, "#8ec5ff");
+
+  assert.throws(
+    () => parseImportedBookmarks("not-json"),
+    /Invalid bookmark JSON/,
+  );
+  assert.throws(
+    () =>
+      parseImportedBookmarks(
+        JSON.stringify([{ id: "bad", label: "bad", frequency: 5 }]),
+      ),
+    /valid bookmark/i,
+  );
+  assert.equal(validateBookmarks("corrupt"), false);
+});

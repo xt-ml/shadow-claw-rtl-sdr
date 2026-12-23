@@ -1,0 +1,32 @@
+{
+  "name": "rtl_sdr_vfo",
+  "description": "Validate a Virtual Frequency Oscillator (VFO) action (list, add, update, remove) without directly invoking WebUSB.",
+  "annotations": {
+    "readOnlyHint": false,
+    "consequentialHint": false
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["action"],
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": ["list", "add", "update", "remove"]
+      },
+      "id": { "type": "string" },
+      "frequency": {
+        "type": "number",
+        "minimum": 24000000,
+        "maximum": 1766000000
+      },
+      "mode": {
+        "type": "string",
+        "enum": ["WBFM", "NBFM", "AM", "USB", "LSB", "CW"]
+      }
+    }
+  },
+  "execution": {
+    "type": "javascript",
+    "code": "const input=data?JSON.parse(data):{}; const valid=['list','add','update','remove']; if(!valid.includes(input.action)){return {ok:false, error:'Unsupported VFO action'};} return {ok:true, action:input.action, id:input.id??null, frequency:input.frequency??null, mode:input.mode??null};"
+  }
+}

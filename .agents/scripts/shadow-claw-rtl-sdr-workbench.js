@@ -8,6 +8,7 @@ import {
 } from "https://esm.sh/@jtarrio/webrtlsdr@3.0.6/radio.js";
 import { DirectSampling } from "https://esm.sh/@jtarrio/webrtlsdr@3.0.6/rtlsdr.js";
 import { Demodulator } from "https://esm.sh/@jtarrio/signals@0.10.0/demod/demodulator.js";
+import { getMode } from "https://esm.sh/@jtarrio/signals@0.10.0/demod/modes.js";
 import { CompositeReceiver } from "https://esm.sh/@jtarrio/signals@0.10.0/radio/sample_receiver.js";
 import { Spectrum } from "https://esm.sh/@jtarrio/signals@0.10.0/demod/spectrum.js";
 import "./shadow-claw-rtl-sdr-source.js";
@@ -28,9 +29,26 @@ import {
   updateVfo,
   removeVfo,
 } from "./shadow-claw-rtl-sdr-vfo-state.js";
-import { serializeRadioCommands } from "./shadow-claw-rtl-sdr-radio-commands.js";
+import {
+  extractDemodTelemetry,
+  resolveDemodModeConfig,
+  serializeRadioCommands,
+} from "./shadow-claw-rtl-sdr-radio-commands.js";
 import { SigMfReplaySourceProvider } from "./shadow-claw-rtl-sdr-replay.js";
+import { SyntheticRfSourceProvider } from "./shadow-claw-rtl-sdr-synthetic-source.js";
+import {
+  findSpectrumPeaks,
+  lookupBandPlan,
+} from "./shadow-claw-rtl-sdr-signal-analysis.js";
+import { createAgentBridge } from "./shadow-claw-rtl-sdr-agent-bridge.js";
 import { ShadowClawRtlSdrPlayer } from "./shadow-claw-rtl-sdr-player.js";
+import {
+  clampDockWidth,
+  loadSettings,
+  resetReceiverSettings,
+  resetViewSettings,
+  saveSettings,
+} from "./shadow-claw-rtl-sdr-settings.js";
 
 const ENABLE_RDS_ADSB_DECODERS = false;
 
@@ -38,19 +56,42 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
   constructor() {
     super();
     this.attachShadow({ mode: "open" });
+    this.settings = loadSettings(
+      typeof localStorage !== "undefined" ? localStorage : null,
+    );
     this.frequency = 100000000;
     this.sampleRate = 2048000;
+    this.currentMode = "WBFM";
+    this.currentBandwidth = 150000;
+    this.currentSquelch = 0;
+    this.currentStereo = true;
+    this.currentDeemphasis = 75;
+    this.fftSize = this.settings.fftSize;
     this._replayActive = false;
+    this._demoActive = false;
+    this._hardwareConnected = false;
+    this._replayProvider = null;
+    this._agentBridge = null;
+    this._lastSpectrumFrame = null;
+    this._lastAgentSnapshot = null;
+    this._lastAgentAction = "No agent actions yet";
+    this._agentReadOnly = Boolean(this.settings.agentReadOnly);
     this._onPointerMove = null;
     this._onPointerUp = null;
-    this.vfos = [createVfo({ id: "vfo-1", frequency: this.frequency })];
+    this._onDockMove = null;
+    this._onDockUp = null;
+    this._onUsbDisconnect = null;
+    this._onKeydownEscape = null;
+    this._pendingReset = null;
+    this.vfos = this.settings.vfos;
+    this.selectedVfoId = this.settings.selectedVfoId;
   }
 
   connectedCallback() {
     this.render();
     this._onReplayEof = () => {
       if (!this._replayActive) return;
-      this.stopReplay();
+      void this.stopReplay();
       const replayPanel = this.shadowRoot.querySelector(
         "shadow-claw-rtl-sdr-replay-panel",
       );
@@ -65,6 +106,17 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
         event.detail?.sampleCount,
       );
     };
+    this._onUsbDisconnect = () => {
+      this.recorder?.abortCapture?.("USB device disconnected");
+      this.source?.setState("stopped");
+      this.source?.setDeviceInfo(null);
+      this.status?.setStatus("USB device disconnected", "error");
+    };
+    this._onKeydownEscape = (event) => {
+      if (event.key === "Escape") {
+        this._clearFocusView();
+      }
+    };
     if (typeof window !== "undefined") {
       window.addEventListener(
         "shadow-claw-rtl-sdr-replay-eof",
@@ -74,6 +126,14 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
         "shadow-claw-rtl-sdr-replay-progress",
         this._onReplayProgress,
       );
+      window.addEventListener("keydown", this._onKeydownEscape);
+    }
+    if (
+      typeof navigator !== "undefined" &&
+      navigator.usb &&
+      typeof navigator.usb.addEventListener === "function"
+    ) {
+      navigator.usb.addEventListener("disconnect", this._onUsbDisconnect);
     }
     this.audioPlayer = new ShadowClawRtlSdrPlayer();
     this.demodulator = new Demodulator({ player: this.audioPlayer });
@@ -90,7 +150,7 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
         );
       },
     };
-    this.spectrumAnalyzer = new Spectrum(2048);
+    this.spectrumAnalyzer = new Spectrum(this.fftSize);
     this._spectrumWorker = null;
     try {
       if (typeof Worker !== "undefined") {
@@ -101,6 +161,7 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
         this._spectrumWorker.addEventListener("message", (event) => {
           const detail = event.data || {};
           if (!(detail.spectrum instanceof Float32Array)) return;
+          this._lastSpectrumFrame = detail;
           window.dispatchEvent(
             new CustomEvent("shadow-claw-rtl-sdr-spectrum", {
               detail,
@@ -136,7 +197,7 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
             this._spectrumWorker.postMessage({
               i: pending.I.slice(),
               q: pending.Q.slice(),
-              fftSize: 2048,
+              fftSize: this.fftSize,
               centerFrequency: pending.frequency,
               sampleRate: this.sampleRate,
             });
@@ -153,13 +214,15 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
               typeof window !== "undefined" &&
               typeof CustomEvent !== "undefined"
             ) {
+              const frameDetail = {
+                spectrum: shiftedSpectrum,
+                centerFrequency: pending.frequency,
+                sampleRate: this.sampleRate,
+              };
+              this._lastSpectrumFrame = frameDetail;
               window.dispatchEvent(
                 new CustomEvent("shadow-claw-rtl-sdr-spectrum", {
-                  detail: {
-                    spectrum: shiftedSpectrum,
-                    centerFrequency: pending.frequency,
-                    sampleRate: this.sampleRate,
-                  },
+                  detail: frameDetail,
                 }),
               );
             }
@@ -170,13 +233,7 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
     this.recorder = this.shadowRoot.querySelector(
       "shadow-claw-rtl-sdr-recorder",
     );
-    this.recorder?.setReceiverState({
-      frequency: this.frequency,
-      sampleRate: this.sampleRate,
-      gain: null,
-      ppm: 0,
-      source: "tuner",
-    });
+    this._syncRecorderState();
     this.recorder?.setSampleRate(this.sampleRate);
     this.recordingReceiver = {
       setSampleRate: (sampleRate) => this.recorder?.setSampleRate(sampleRate),
@@ -200,9 +257,155 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
       this.handleRadioEvent(event.detail),
     );
     this.radio.ready();
+    this.modePanel?.setConnected?.(false);
+    this._setupAgentBridge();
+    this._syncTelemetry();
+  }
+
+  _captureAgentSnapshot() {
+    this._lastAgentSnapshot = {
+      frequency: this.frequency,
+      sampleRate: this.sampleRate,
+      mode: this.currentMode,
+      bandwidth: this.currentBandwidth,
+      squelch: this.currentSquelch,
+      stereo: this.currentStereo,
+      gain: this.radio?.getGain?.() ?? null,
+    };
+    const undoBtn = this.shadowRoot?.getElementById("agent-undo");
+    if (undoBtn) undoBtn.disabled = false;
+  }
+
+  _updateAgentStatus(message) {
+    this._lastAgentAction = message;
+    const el = this.shadowRoot?.getElementById("agent-action-status");
+    if (el) el.textContent = message;
+  }
+
+  async _undoAgentAction() {
+    const snap = this._lastAgentSnapshot;
+    if (!snap) {
+      return { ok: false, error: "Nothing to undo." };
+    }
+    this._lastAgentSnapshot = null;
+    const undoBtn = this.shadowRoot?.getElementById("agent-undo");
+    if (undoBtn) undoBtn.disabled = true;
+    this.currentMode = snap.mode;
+    this.currentBandwidth = snap.bandwidth;
+    this.currentSquelch = snap.squelch;
+    this.currentStereo = snap.stereo;
+    this.applyDemodMode();
+    await this.tune(snap.frequency);
+    await this.changeGain(snap.gain === null ? "auto" : String(snap.gain));
+    this._updateAgentStatus(
+      `Undid last action (restored ${(snap.frequency / 1000000).toFixed(3)} MHz ${snap.mode})`,
+    );
+    return { ok: true, restored: snap };
+  }
+
+  _setupAgentBridge() {
+    this._agentBridge?.close();
+    this._agentBridge = createAgentBridge({
+      isLocked: () => this._agentReadOnly,
+      onAction: ({ action, payload }) => {
+        const suffix = payload?.frequency
+          ? ` ${(Number(payload.frequency) / 1000000).toFixed(3)} MHz`
+          : payload?.mode
+            ? ` ${payload.mode}`
+            : "";
+        this._updateAgentStatus(`Agent executed ${action}${suffix}`);
+      },
+      handlers: {
+        status: () => ({
+          ok: true,
+          frequency: this.frequency,
+          sampleRate: this.sampleRate,
+          gain: this.radio?.getGain?.() ?? null,
+          mode: this.currentMode,
+          demo: this._demoActive,
+          replay: this._replayActive,
+          connected: this._hardwareConnected,
+          readOnlyLock: this._agentReadOnly,
+          vfos: this.vfos,
+        }),
+        spectrum: () => ({
+          ok: true,
+          fftSize: this.fftSize,
+          dbFloor: this.settings.dbFloor,
+          dbCeiling: this.settings.dbCeiling,
+          palette: this.settings.palette,
+          zoom: this.settings.zoom,
+          waterfallDepth: this.settings.waterfallDepth,
+        }),
+        scan_peaks: (payload) => {
+          const frame = this._lastSpectrumFrame;
+          if (!frame?.spectrum?.length) {
+            return { ok: true, peaks: [], note: "No spectrum frame yet." };
+          }
+          const peaks = findSpectrumPeaks(frame.spectrum, {
+            centerFrequency: frame.centerFrequency || this.frequency,
+            sampleRate: frame.sampleRate || this.sampleRate,
+            thresholdDb: payload?.thresholdDb,
+            maxPeaks: payload?.maxPeaks,
+          });
+          return { ok: true, peaks };
+        },
+        identify_band: (payload) => {
+          const freq = Number(payload?.frequency) || this.frequency;
+          return { ok: true, frequency: freq, ...lookupBandPlan(freq) };
+        },
+        tune: async (payload) => {
+          const freq = Number(payload?.frequency);
+          if (!Number.isFinite(freq) || freq < 24000000 || freq > 1766000000) {
+            return {
+              ok: false,
+              error: "Frequency must be between 24 and 1766 MHz.",
+            };
+          }
+          this._captureAgentSnapshot();
+          await this.tune(Math.round(freq));
+          return { ok: true, frequency: Math.round(freq) };
+        },
+        set_mode: (payload) => {
+          this._captureAgentSnapshot();
+          if (payload?.bandwidth)
+            this.currentBandwidth = Number(payload.bandwidth);
+          if (payload?.squelch !== undefined)
+            this.currentSquelch = Number(payload.squelch);
+          this.changeMode(
+            String(payload?.mode || this.currentMode).toUpperCase(),
+          );
+          return { ok: true, mode: this.currentMode };
+        },
+        set_gain: async (payload) => {
+          this._captureAgentSnapshot();
+          await this.changeGain(
+            payload?.gain === null ? "auto" : payload?.gain,
+          );
+          return { ok: true, gain: this.radio?.getGain?.() ?? null };
+        },
+        stop: async () => {
+          await this.stop();
+          return { ok: true, state: "stopped" };
+        },
+        demo: async (payload) => {
+          const action = payload?.action || "status";
+          if (action === "start") {
+            await this.startDemo();
+          } else if (action === "stop") {
+            await this.stopDemo();
+          }
+          return { ok: true, active: this._demoActive };
+        },
+        undo: async () => this._undoAgentAction(),
+      },
+    });
   }
 
   disconnectedCallback() {
+    this._agentBridge?.close();
+    this._agentBridge = null;
+    this.recorder?.abortCapture?.("workbench disconnected");
     if (this._onReplayEof && typeof window !== "undefined") {
       window.removeEventListener(
         "shadow-claw-rtl-sdr-replay-eof",
@@ -215,6 +418,19 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
         this._onReplayProgress,
       );
     }
+    if (this._onKeydownEscape && typeof window !== "undefined") {
+      window.removeEventListener("keydown", this._onKeydownEscape);
+      this._onKeydownEscape = null;
+    }
+    if (
+      this._onUsbDisconnect &&
+      typeof navigator !== "undefined" &&
+      navigator.usb &&
+      typeof navigator.usb.removeEventListener === "function"
+    ) {
+      navigator.usb.removeEventListener("disconnect", this._onUsbDisconnect);
+      this._onUsbDisconnect = null;
+    }
     if (this._onPointerMove) {
       window.removeEventListener("pointermove", this._onPointerMove);
       this._onPointerMove = null;
@@ -222,6 +438,14 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
     if (this._onPointerUp) {
       window.removeEventListener("pointerup", this._onPointerUp);
       this._onPointerUp = null;
+    }
+    if (this._onDockMove) {
+      window.removeEventListener("pointermove", this._onDockMove);
+      this._onDockMove = null;
+    }
+    if (this._onDockUp) {
+      window.removeEventListener("pointerup", this._onDockUp);
+      this._onDockUp = null;
     }
     this.classList.remove("workbench-is-dragging");
     this._spectrumWorker?.terminate();
@@ -233,6 +457,46 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
     if (this.radio?.isPlaying()) this.radio.stop().catch(() => {});
   }
 
+  _persistSettings() {
+    this.settings = saveSettings(
+      typeof localStorage !== "undefined" ? localStorage : null,
+      {
+        ...this.settings,
+        fftSize: this.fftSize,
+        agentReadOnly: this._agentReadOnly,
+        vfos: this.vfos,
+        selectedVfoId: this.selectedVfoId,
+      },
+    );
+  }
+
+  _syncRecorderState() {
+    this.recorder?.setReceiverState({
+      frequency: this.frequency,
+      sampleRate: this.sampleRate,
+      gain: this.radio?.getGain?.() ?? null,
+      ppm: this.radio?.getFrequencyCorrection?.() ?? 0,
+      source:
+        this.radio?.getDirectSamplingMethod?.() === 0 ? "tuner" : "direct",
+    });
+  }
+
+  _syncTelemetry() {
+    const demod = extractDemodTelemetry(this.demodulator);
+    this.status?.setTelemetry?.({
+      frequency: this.frequency,
+      sampleRate: this.sampleRate,
+      gain: this.radio?.getGain?.() ?? null,
+      mode: this.currentMode,
+      stereo: this.currentStereo,
+      stereoLocked: demod.stereoLocked,
+      signalLevel: demod.signalLevel,
+      replay: this._replayActive,
+      demo: this._demoActive,
+    });
+    this.spectrum?.setVfos?.(this.vfos, this.selectedVfoId);
+  }
+
   _dragHandle(id, label) {
     return `<button class="workbench__drag-handle" type="button" draggable="true" data-drag-card="${id}" aria-label="Drag to reorder ${label}" title="Drag or use arrow keys to reorder ${label}">⠿</button>`;
   }
@@ -240,7 +504,10 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
   render() {
     this.shadowRoot.innerHTML = `
       <style>
-        :host { display: block; width: 100%; container-type: inline-size; }
+        :host {
+          display: block; width: 100%; container-type: inline-size;
+          --rtl-sdr-dock-width: ${this.settings.dockWidthPx}px;
+        }
         * { box-sizing: border-box; }
         .workbench {
           display: grid; gap: 1.25rem; min-width: 0;
@@ -250,11 +517,39 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
           background: var(--shadow-claw-bg-secondary, #181f20);
         }
         .workbench__header {
-          display: flex; justify-content: space-between; align-items: center; gap: .75rem;
+          display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem;
           border-bottom: 1px solid var(--shadow-claw-border-color, #3b494a); padding-bottom: .75rem;
         }
         .workbench__title { margin: 0; color: var(--shadow-claw-accent-primary, #bcc2c2); font-size: 1.1rem; }
+        .workbench__header-actions { display: flex; flex-wrap: wrap; gap: .4rem; }
+        .workbench__agent-strip {
+          display: flex; flex-wrap: wrap; align-items: center; gap: .5rem;
+          padding: .55rem .75rem;
+          border: 1px solid var(--shadow-claw-border-color, #3b494a);
+          border-radius: var(--shadow-claw-radius-s, 6px);
+          background: var(--shadow-claw-bg-tertiary, #242b2c);
+          font: .76rem/1.4 var(--shadow-claw-font-mono, monospace);
+          color: var(--shadow-claw-text-secondary, #94a3b8);
+        }
+        .workbench__agent-status { flex: 1 1 12rem; min-width: 0; }
+        .workbench__action-btn[aria-pressed="true"] {
+          border-color: var(--shadow-claw-accent-primary, #bcc2c2);
+          color: var(--shadow-claw-accent-primary, #bcc2c2);
+        }
+        .workbench__action-btn {
+          min-height: 44px; padding: .45rem .75rem; cursor: pointer;
+          border: 1px solid var(--shadow-claw-border-color, #3b494a);
+          border-radius: var(--shadow-claw-radius-s, 6px);
+          background: var(--shadow-claw-bg-tertiary, #242b2c);
+          color: var(--shadow-claw-text-primary, #dfe4e4);
+          font: 600 .78rem var(--shadow-claw-font-mono, monospace);
+        }
+        .workbench__action-btn:focus-visible {
+          outline: 2px solid var(--shadow-claw-accent-primary, #bcc2c2);
+          outline-offset: 2px;
+        }
         .workbench__grid { display: grid; gap: 1.25rem; min-width: 0; }
+        .workbench__splitter { display: none; }
         .workbench__pane {
           min-width: 0; padding: 1rem; border: 1px solid var(--shadow-claw-border-color, #3b494a);
           border-radius: var(--shadow-claw-radius-s, 6px); background: var(--shadow-claw-bg-tertiary, #242b2c);
@@ -320,18 +615,53 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
           justify-self: end;
           margin: -0.25rem -0.25rem -0.25rem 0;
         }
-        .workbench [hidden] { display: none !important; }
+        .workbench__focused {
+          position: fixed;
+          inset: .75rem;
+          z-index: 1000;
+          overflow: auto;
+          background: var(--shadow-claw-bg-secondary, #181f20);
+          border: 2px solid var(--shadow-claw-accent-primary, #bcc2c2);
+          border-radius: var(--shadow-claw-radius-m, 10px);
+          padding: 1rem;
+        }
+        .workbench [hidden], .workbench .hidden { display: none !important; }
+        dialog {
+          max-width: min(28rem, 92vw);
+          border: 1px solid var(--shadow-claw-border-color, #3b494a);
+          border-radius: var(--shadow-claw-radius-m, 10px);
+          background: var(--shadow-claw-bg-secondary, #181f20);
+          color: var(--shadow-claw-text-primary, #dfe4e4);
+          padding: 1rem;
+        }
+        dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
         @container (max-width: 520px) {
           .workbench { padding: .75rem; }
           .workbench__header { align-items: flex-start; }
           .workbench__grid { grid-template-columns: 1fr; }
         }
         @container (min-width: 760px) {
-          .workbench__grid { grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); }
+          .workbench__grid { grid-template-columns: minmax(280px, var(--rtl-sdr-dock-width, 340px)) minmax(0, 1fr); }
+        }
+        @container (min-width: 1024px) {
+          .workbench__grid { grid-template-columns: minmax(280px, var(--rtl-sdr-dock-width, 340px)) 12px minmax(0, 1fr); }
+          .workbench__splitter {
+            display: block; cursor: col-resize; touch-action: none;
+            border-radius: 999px; background: var(--shadow-claw-border-color, #3b494a);
+            min-height: 44px;
+          }
+          .workbench__splitter:focus-visible {
+            outline: 2px solid var(--shadow-claw-accent-primary, #bcc2c2);
+            outline-offset: 2px;
+          }
         }
         @supports not (container-type: inline-size) {
           @media (min-width: 760px) {
-            .workbench__grid { grid-template-columns: minmax(300px, 360px) minmax(0, 1fr); }
+            .workbench__grid { grid-template-columns: minmax(280px, var(--rtl-sdr-dock-width, 340px)) minmax(0, 1fr); }
+          }
+          @media (min-width: 1024px) {
+            .workbench__grid { grid-template-columns: minmax(280px, var(--rtl-sdr-dock-width, 340px)) 12px minmax(0, 1fr); }
+            .workbench__splitter { display: block; cursor: col-resize; }
           }
         }
         @media (pointer: coarse) {
@@ -347,6 +677,17 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
       <section class="workbench" aria-labelledby="workbench-title">
         <div class="workbench__header">
           <h2 class="workbench__title" id="workbench-title">RTL-SDR WebUSB Receiver</h2>
+          <div class="workbench__header-actions">
+            <button class="workbench__action-btn" id="reset-view" type="button">Reset View</button>
+            <button class="workbench__action-btn" id="reset-receiver" type="button">Reset Receiver Settings</button>
+          </div>
+        </div>
+        <div class="workbench__agent-strip" id="agent-control-strip" aria-label="Agent control safety bar">
+          <span class="workbench__agent-status" id="agent-action-status" role="status" aria-live="polite">${this._lastAgentAction}</span>
+          <button class="workbench__action-btn" id="agent-undo" type="button" ${this._lastAgentSnapshot ? "" : "disabled"}>Undo</button>
+          <button class="workbench__action-btn" id="agent-lock" type="button" aria-pressed="${this._agentReadOnly}">
+            ${this._agentReadOnly ? "Agent: Read-only" : "Agent: Active"}
+          </button>
         </div>
         <div class="workbench__grid">
           <aside class="workbench__pane" aria-label="Receiver controls">
@@ -375,6 +716,17 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
               </div>
             </details>
           </aside>
+          <div
+            class="workbench__splitter"
+            id="dock-splitter"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize receiver controls dock"
+            aria-valuemin="280"
+            aria-valuemax="560"
+            aria-valuenow="${this.settings.dockWidthPx}"
+            tabindex="0"
+          ></div>
           <div class="workbench__pane" aria-label="Receiver visualization and status">
             <details open id="spectrum-drawer">
               <summary>${this._dragHandle("spectrum-drawer", "Spectrum")}<span>Spectrum</span></summary>
@@ -422,17 +774,216 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
             }
           </div>
         </div>
+        <dialog id="reset-dialog" aria-labelledby="reset-dialog-title">
+          <h3 id="reset-dialog-title" style="margin:0 0 .5rem;">Confirm reset</h3>
+          <p id="reset-dialog-message" style="margin:0 0 .75rem;"></p>
+          <div class="workbench__header-actions">
+            <button class="workbench__action-btn" id="reset-confirm" type="button">Confirm reset</button>
+            <button class="workbench__action-btn" id="reset-cancel" type="button">Cancel</button>
+          </div>
+        </dialog>
       </section>
     `;
 
     this.source = this.shadowRoot.querySelector("shadow-claw-rtl-sdr-source");
     this.tuner = this.shadowRoot.querySelector("shadow-claw-rtl-sdr-tuner");
+    this.modePanel = this.shadowRoot.querySelector("shadow-claw-rtl-sdr-mode");
     this.status = this.shadowRoot.querySelector("shadow-claw-rtl-sdr-status");
-    this.attachEvents();
+    this.spectrum = this.shadowRoot.querySelector(
+      "shadow-claw-rtl-sdr-spectrum",
+    );
+    this.waterfall = this.shadowRoot.querySelector(
+      "shadow-claw-rtl-sdr-waterfall",
+    );
     this.vfo = this.shadowRoot.querySelector("shadow-claw-rtl-sdr-vfo");
-    this.vfo?.setVfos(this.vfos);
+
+    this.spectrum?.setSettings?.(this.settings);
+    this.waterfall?.setSettings?.(this.settings);
+    this.vfo?.setVfos?.(this.vfos, {
+      selectedId: this.selectedVfoId,
+      centerFrequency: this.frequency,
+      sampleRate: this.sampleRate,
+    });
+
+    this.attachEvents();
+    this.setupAgentControls();
+    this.setupDockSplitter();
+    this.setupResetDialogs();
     this.setupDrawers();
     this.setupCardReorder();
+  }
+
+  setupAgentControls() {
+    this.shadowRoot
+      .getElementById("agent-undo")
+      ?.addEventListener("click", () => {
+        void this._undoAgentAction();
+      });
+    this.shadowRoot
+      .getElementById("agent-lock")
+      ?.addEventListener("click", (ev) => {
+        this._agentReadOnly = !this._agentReadOnly;
+        ev.currentTarget.setAttribute(
+          "aria-pressed",
+          String(this._agentReadOnly),
+        );
+        ev.currentTarget.textContent = this._agentReadOnly
+          ? "Agent: Read-only"
+          : "Agent: Active";
+        this._persistSettings();
+        this._updateAgentStatus(
+          this._agentReadOnly
+            ? "Agent locked to read-only"
+            : "Agent commands unlocked",
+        );
+      });
+  }
+
+  setupDockSplitter() {
+    const splitter = this.shadowRoot.getElementById("dock-splitter");
+    if (!splitter) return;
+    const applyWidth = (px) => {
+      const clamped = clampDockWidth(px);
+      this.settings.dockWidthPx = clamped;
+      this.style.setProperty("--rtl-sdr-dock-width", `${clamped}px`);
+      splitter.setAttribute("aria-valuenow", String(clamped));
+      this._persistSettings();
+    };
+
+    splitter.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        applyWidth(this.settings.dockWidthPx - 20);
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        applyWidth(this.settings.dockWidthPx + 20);
+      }
+    });
+
+    let dragging = false;
+    let startX = 0;
+    let startWidth = this.settings.dockWidthPx;
+    splitter.addEventListener("pointerdown", (event) => {
+      dragging = true;
+      startX = event.clientX;
+      startWidth = this.settings.dockWidthPx;
+      splitter.setPointerCapture?.(event.pointerId);
+    });
+    this._onDockMove = (event) => {
+      if (!dragging) return;
+      applyWidth(startWidth + (event.clientX - startX));
+    };
+    this._onDockUp = () => {
+      dragging = false;
+    };
+    window.addEventListener("pointermove", this._onDockMove);
+    window.addEventListener("pointerup", this._onDockUp);
+  }
+
+  setupResetDialogs() {
+    const dialog = this.shadowRoot.getElementById("reset-dialog");
+    const msg = this.shadowRoot.getElementById("reset-dialog-message");
+    const openConfirm = (message, onConfirm) => {
+      this._pendingReset = onConfirm;
+      if (dialog && typeof dialog.showModal === "function" && msg) {
+        msg.textContent = message;
+        dialog.showModal();
+      } else if (
+        typeof window !== "undefined" &&
+        typeof window.confirm === "function"
+      ) {
+        if (window.confirm(message)) onConfirm();
+        this._pendingReset = null;
+      } else {
+        onConfirm();
+        this._pendingReset = null;
+      }
+    };
+
+    this.shadowRoot
+      .getElementById("reset-view")
+      ?.addEventListener("click", () => {
+        openConfirm(
+          "Reset layout view? This restores default dock width, palette, zoom, dB range, drawer order, and open drawers without removing bookmarks or VFOs.",
+          () => {
+            this.settings = saveSettings(
+              typeof localStorage !== "undefined" ? localStorage : null,
+              resetViewSettings(this.settings),
+            );
+            try {
+              localStorage.removeItem("shadow-claw-rtl-sdr-drawers");
+              localStorage.removeItem("shadow-claw-rtl-sdr-card-order-left");
+              localStorage.removeItem("shadow-claw-rtl-sdr-card-order-right");
+              localStorage.removeItem("shadow-claw-rtl-sdr-card-order-visual");
+            } catch (_) {}
+            this.render();
+            this.status?.setStatus("View settings reset");
+          },
+        );
+      });
+
+    this.shadowRoot
+      .getElementById("reset-receiver")
+      ?.addEventListener("click", () => {
+        openConfirm(
+          "Reset receiver settings? This restores default FFT size (2048), frequency (100 MHz), sample rate (2.048 MSPS), and a single default VFO.",
+          () => {
+            this.settings = saveSettings(
+              typeof localStorage !== "undefined" ? localStorage : null,
+              resetReceiverSettings(this.settings),
+            );
+            this.fftSize = this.settings.fftSize;
+            this.vfos = this.settings.vfos;
+            this.selectedVfoId = this.settings.selectedVfoId;
+            this.spectrumAnalyzer = new Spectrum(this.fftSize);
+            this.vfo?.setVfos?.(this.vfos, {
+              selectedId: this.selectedVfoId,
+              centerFrequency: this.frequency,
+              sampleRate: this.sampleRate,
+            });
+            void this.tune(100000000);
+            void this.changeRate(2048000);
+            this.status?.setStatus("Receiver settings reset");
+          },
+        );
+      });
+
+    this.shadowRoot
+      .getElementById("reset-confirm")
+      ?.addEventListener("click", () => {
+        dialog?.close?.();
+        const fn = this._pendingReset;
+        this._pendingReset = null;
+        fn?.();
+      });
+    this.shadowRoot
+      .getElementById("reset-cancel")
+      ?.addEventListener("click", () => {
+        dialog?.close?.();
+        this._pendingReset = null;
+      });
+  }
+
+  _clearFocusView() {
+    this.shadowRoot
+      ?.querySelectorAll(".workbench__focused")
+      .forEach((el) => el.classList.remove("workbench__focused"));
+    if (typeof document !== "undefined" && document.fullscreenElement) {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }
+
+  _toggleFocusView(target, focused) {
+    this._clearFocusView();
+    if (!focused) return;
+    const selector = target === "scope" ? "#scope-drawer" : "#spectrum-drawer";
+    const el = this.shadowRoot?.querySelector(selector);
+    if (!el) return;
+    el.open = true;
+    el.classList.add("workbench__focused");
+    if (typeof el.requestFullscreen === "function") {
+      el.requestFullscreen().catch(() => {});
+    }
   }
 
   setupDrawers() {
@@ -462,6 +1013,11 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
             "shadow-claw-rtl-sdr-oscilloscope",
           );
           scope?.syncLoop();
+        } else if (drawer.id === "spectrum-drawer") {
+          if (drawer.open) {
+            this.spectrum?.draw?.();
+            this.waterfall?.draw?.();
+          }
         }
       });
     }
@@ -713,6 +1269,14 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
 
   attachEvents() {
     this.shadowRoot.addEventListener("rtl-sdr-start", () => this.start());
+    this.shadowRoot.addEventListener(
+      "rtl-sdr-demo-start",
+      () => void this.startDemo(),
+    );
+    this.shadowRoot.addEventListener(
+      "rtl-sdr-demo-stop",
+      () => void this.stopDemo(),
+    );
     this.shadowRoot.addEventListener("rtl-sdr-stop", () => this.stop());
     this.shadowRoot.addEventListener("rtl-sdr-tune", (event) =>
       this.tune(event.detail.frequency),
@@ -723,6 +1287,27 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
     this.shadowRoot.addEventListener("rtl-sdr-mode", (event) =>
       this.changeMode(event.detail.mode),
     );
+    this.shadowRoot.addEventListener("rtl-sdr-bandwidth", (event) => {
+      this.currentBandwidth =
+        Number(event.detail.bandwidth) || this.currentBandwidth;
+      this.applyDemodMode();
+    });
+    this.shadowRoot.addEventListener("rtl-sdr-squelch", (event) => {
+      this.currentSquelch = Number(event.detail.squelch) || 0;
+      this.applyDemodMode();
+    });
+    this.shadowRoot.addEventListener("rtl-sdr-stereo", (event) => {
+      this.currentStereo = Boolean(event.detail.stereo);
+      this.applyDemodMode();
+      this._syncTelemetry();
+    });
+    this.shadowRoot.addEventListener("rtl-sdr-deemphasis", (event) => {
+      this.currentDeemphasis = Number(event.detail.deemphasis) || 75;
+      this.applyDemodMode();
+    });
+    this.shadowRoot.addEventListener("rtl-sdr-mute", (event) => {
+      this.audioPlayer?.setMuted?.(Boolean(event.detail.muted));
+    });
     this.shadowRoot.addEventListener("rtl-sdr-rate", (event) =>
       this.changeRate(event.detail.rate),
     );
@@ -740,14 +1325,7 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
         async () => this.radio.setFrequencyCorrection(event.detail.ppm),
       ])
         .then(() => {
-          this.recorder?.setReceiverState({
-            frequency: this.frequency,
-            sampleRate: this.sampleRate,
-            gain: this.radio.getGain(),
-            ppm: event.detail.ppm,
-            source:
-              this.radio.getDirectSamplingMethod() === 0 ? "tuner" : "direct",
-          });
+          this._syncRecorderState();
         })
         .catch((error) =>
           this.status?.setStatus(`Error: ${error.message || error}`, "error"),
@@ -760,49 +1338,229 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
         this.status?.setStatus(`Error: ${error.message || error}`, "error"),
       );
     });
+    this.shadowRoot.addEventListener("rtl-sdr-fft-size", (event) => {
+      const next = Number(event.detail.fftSize);
+      if ([512, 1024, 2048, 4096, 8192].includes(next)) {
+        this.fftSize = next;
+        this.spectrumAnalyzer = new Spectrum(this.fftSize);
+        this.spectrumAnalyzer.setSampleRate(this.sampleRate);
+        this._persistSettings();
+        this.status?.setStatus(`FFT size ${this.fftSize}`);
+      }
+    });
+    this.shadowRoot.addEventListener("rtl-sdr-spectrum-settings", (event) => {
+      const detail = event.detail || {};
+      this.settings = {
+        ...this.settings,
+        ...(Number.isFinite(Number(detail.fftSize))
+          ? { fftSize: Number(detail.fftSize) }
+          : {}),
+        ...(Number.isFinite(Number(detail.dbFloor))
+          ? { dbFloor: Number(detail.dbFloor) }
+          : {}),
+        ...(Number.isFinite(Number(detail.dbCeiling))
+          ? { dbCeiling: Number(detail.dbCeiling) }
+          : {}),
+        ...(detail.palette ? { palette: detail.palette } : {}),
+        ...(Number.isFinite(Number(detail.zoom))
+          ? { zoom: Number(detail.zoom) }
+          : {}),
+      };
+      this.waterfall?.setSettings?.({
+        ...this.settings,
+        ...(Number.isFinite(Number(detail.panHz))
+          ? { panHz: Number(detail.panHz) }
+          : {}),
+      });
+      this._persistSettings();
+    });
+    this.shadowRoot.addEventListener("rtl-sdr-focus-view", (event) => {
+      this._toggleFocusView(
+        event.detail?.target,
+        Boolean(event.detail?.focused),
+      );
+    });
     this.shadowRoot.addEventListener("rtl-sdr-vfo-add", () => {
-      const nextId = `vfo-${this.vfos.length + 1}`;
-      const nextFrequency = this.frequency + this.vfos.length * 100000;
+      const nextId = `vfo-${Date.now()}`;
+      const nextFrequency = Math.min(
+        1766000000,
+        this.frequency + this.vfos.length * 100000,
+      );
       this.vfos = [
         ...this.vfos,
         createVfo({ id: nextId, frequency: nextFrequency }),
       ];
-      this.vfo?.setVfos(this.vfos);
+      this.selectedVfoId = nextId;
+      this.vfo?.setVfos(this.vfos, {
+        selectedId: this.selectedVfoId,
+        centerFrequency: this.frequency,
+        sampleRate: this.sampleRate,
+      });
+      this._persistSettings();
+      this._syncTelemetry();
+    });
+    this.shadowRoot.addEventListener("rtl-sdr-vfo-select", (event) => {
+      this.selectedVfoId = event.detail.id;
+      const vfo = this.vfos.find((item) => item.id === this.selectedVfoId);
+      if (vfo) {
+        this.changeMode(vfo.mode);
+        void this.tune(vfo.frequency);
+      }
+      this._persistSettings();
+      this._syncTelemetry();
     });
     this.shadowRoot.addEventListener("rtl-sdr-vfo-remove", (event) => {
       this.vfos = removeVfo(this.vfos, event.detail.id);
-      this.vfo?.setVfos(this.vfos);
+      if (this.selectedVfoId === event.detail.id) {
+        this.selectedVfoId = this.vfos[0]?.id || null;
+      }
+      this.vfo?.setVfos(this.vfos, {
+        selectedId: this.selectedVfoId,
+        centerFrequency: this.frequency,
+        sampleRate: this.sampleRate,
+      });
+      this._persistSettings();
+      this._syncTelemetry();
     });
     this.shadowRoot.addEventListener("rtl-sdr-vfo-update", (event) => {
       this.vfos = this.vfos.map((vfo) =>
         vfo.id === event.detail.id ? updateVfo(vfo, event.detail.patch) : vfo,
       );
-      this.vfo?.setVfos(this.vfos);
-      if (event.detail.patch.frequency) this.tune(event.detail.patch.frequency);
+      this.vfo?.setVfos(this.vfos, {
+        selectedId: this.selectedVfoId,
+        centerFrequency: this.frequency,
+        sampleRate: this.sampleRate,
+      });
+      if (event.detail.patch.frequency)
+        void this.tune(event.detail.patch.frequency);
+      if (event.detail.patch.mode && event.detail.id === this.selectedVfoId) {
+        this.changeMode(event.detail.patch.mode);
+      }
+      this._persistSettings();
+      this._syncTelemetry();
+    });
+    this.shadowRoot.addEventListener("rtl-sdr-bookmark-select", (event) => {
+      const bm = event.detail;
+      if (!bm) return;
+      this.modePanel?.setReceiverControls?.({
+        mode: bm.mode,
+        bandwidth: bm.bandwidth,
+        gain: bm.gain,
+        ppm: bm.ppm,
+      });
+      if (bm.mode) this.changeMode(bm.mode);
+      if (bm.gain !== undefined) {
+        void this.changeGain(bm.gain === null ? "auto" : String(bm.gain));
+      }
     });
     this.shadowRoot.addEventListener("rtl-sdr-replay-load", (event) => {
       this.replayDetail = event.detail;
     });
     this.shadowRoot.addEventListener("rtl-sdr-replay-start", () => {
-      this.startReplay();
+      void this.startReplay();
     });
     this.shadowRoot.addEventListener("rtl-sdr-replay-stop", () => {
-      this.stopReplay();
+      void this.stopReplay();
     });
+    this.shadowRoot.addEventListener("rtl-sdr-replay-seek", (event) => {
+      this._replayProvider?.activeSource?.seekToSample?.(
+        event.detail?.sampleOffset,
+      );
+    });
+    this.shadowRoot.addEventListener("rtl-sdr-replay-pause", (event) => {
+      const src = this._replayProvider?.activeSource;
+      if (!src) return;
+      if (event.detail?.paused) src.pause?.();
+      else src.resume?.();
+    });
+    this.shadowRoot.addEventListener("rtl-sdr-replay-speed", (event) => {
+      this._replayProvider?.activeSource?.setPlaybackRate?.(event.detail?.rate);
+    });
+  }
+
+  applyDemodMode() {
+    if (!this.demodulator) return;
+    const config = resolveDemodModeConfig(
+      this.currentMode,
+      {
+        bandwidth: this.currentBandwidth,
+        squelch: this.currentSquelch,
+        stereo: this.currentStereo,
+        deemphasis: this.currentDeemphasis,
+      },
+      typeof getMode === "function" ? getMode : null,
+    );
+    this.demodulator.setMode(config);
   }
 
   handleRadioEvent(detail) {
     if (detail.type === "started") {
-      this.source?.setState("receiving");
-      this.status?.setStatus("Receiving", "receiving");
+      this._hardwareConnected = !this._replayActive && !this._demoActive;
+      this.source?.setState(this._demoActive ? "demo" : "receiving");
+      this.modePanel?.setConnected?.(this._hardwareConnected);
+      this.status?.setStatus(
+        this._demoActive ? "Demo RF active" : "Receiving",
+        "receiving",
+      );
     } else if (detail.type === "stopped") {
+      this._hardwareConnected = false;
+      this.recorder?.abortCapture?.("radio stopped");
       this.source?.setState("stopped");
+      this.modePanel?.setConnected?.(false);
       this.status?.setStatus("Stopped");
     } else if (detail.type === "error") {
+      this._hardwareConnected = false;
+      this.recorder?.abortCapture?.("radio error");
       this.source?.setState("error");
+      this.modePanel?.setConnected?.(false);
       const error = detail.exception;
       this.status?.setStatus(`Error: ${error?.message || error}`, "error");
     }
+    this._syncTelemetry();
+  }
+
+  async startDemo() {
+    try {
+      this.recorder?.abortCapture?.("switched to demo signal");
+      if (this.radio?.isPlaying()) await this.radio.stop();
+      this._replayActive = false;
+      this._replayProvider = null;
+      this._demoActive = true;
+      this._hardwareConnected = false;
+      const demoProvider = new SyntheticRfSourceProvider({
+        sampleRate: this.sampleRate,
+        centerFrequency: this.frequency,
+      });
+      this.radio = new Radio(demoProvider, this._sampleReceiver, {
+        buffersPerSecond: 20,
+      });
+      this.radio.addEventListener("radio", (event) =>
+        this.handleRadioEvent(event.detail),
+      );
+      await this.radio.setFrequency(this.frequency);
+      await this.radio.setSampleRate(this.sampleRate);
+      await this.radio.start();
+      this.source?.setState("demo");
+      this.modePanel?.setConnected?.(false);
+      this.status?.setStatus(
+        "Demo RF active (100.0, 121.5, 146.52, 162.55 MHz)",
+        "receiving",
+      );
+      this._syncTelemetry();
+    } catch (error) {
+      this._demoActive = false;
+      this.status?.setStatus(`Demo error: ${error?.message || error}`, "error");
+    }
+  }
+
+  async stopDemo() {
+    this.audioPlayer?.stop?.();
+    this.demodulator?.stopPlayback?.();
+    if (this.radio?.isPlaying()) await this.radio.stop();
+    this._demoActive = false;
+    this.source?.setState("stopped");
+    this.status?.setStatus("Demo RF stopped");
+    this._syncTelemetry();
   }
 
   async startReplay() {
@@ -811,18 +1569,19 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
       return;
     }
     try {
+      this.recorder?.abortCapture?.("switched to replay");
       if (this.radio?.isPlaying()) await this.radio.stop();
       const arrayBuffer = await this.replayDetail.dataFile.arrayBuffer();
       const state = this.replayDetail.state;
       this.sampleRate = state.sampleRate;
       this.frequency = state.centerFrequency;
-      const replayProvider = new SigMfReplaySourceProvider(
+      this._replayProvider = new SigMfReplaySourceProvider(
         arrayBuffer,
         state.format,
         this.frequency,
         this.sampleRate,
       );
-      this.radio = new Radio(replayProvider, this._sampleReceiver, {
+      this.radio = new Radio(this._replayProvider, this._sampleReceiver, {
         buffersPerSecond: 20,
       });
       this.radio.addEventListener("radio", (event) =>
@@ -832,11 +1591,13 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
       await this.radio.setSampleRate(this.sampleRate);
       await this.radio.start();
       this._replayActive = true;
+      this.tuner?.setFrequency?.(this.frequency);
       const replayPanel = this.shadowRoot.querySelector(
         "shadow-claw-rtl-sdr-replay-panel",
       );
       replayPanel?.setPlaying(true);
       this.status?.setStatus("Replay started", "receiving");
+      this._syncTelemetry();
     } catch (error) {
       this.status?.setStatus(
         `Replay error: ${error?.message || error}`,
@@ -850,11 +1611,13 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
     this.demodulator?.stopPlayback?.();
     if (this.radio?.isPlaying()) await this.radio.stop();
     this._replayActive = false;
+    this._replayProvider = null;
     const replayPanel = this.shadowRoot.querySelector(
       "shadow-claw-rtl-sdr-replay-panel",
     );
     replayPanel?.setPlaying(false);
     this.status?.setStatus("Replay stopped");
+    this._syncTelemetry();
   }
 
   async start() {
@@ -865,9 +1628,11 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
       );
       return;
     }
-    if (this._replayActive) {
+    if (this._replayActive || this._demoActive) {
       if (this.radio?.isPlaying()) await this.radio.stop();
       this._replayActive = false;
+      this._demoActive = false;
+      this._replayProvider = null;
       this.radio = new Radio(new RtlProvider(), this._sampleReceiver, {
         buffersPerSecond: 20,
       });
@@ -879,74 +1644,73 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
       );
       this.radio.ready();
     }
-    this.status?.setStatus("Select an RTL-SDR device");
+    this.source?.setState("connecting");
+    this.status?.setStatus("Select an RTL-SDR device", "connecting");
     await this.radio.start();
+    this._syncTelemetry();
   }
 
   async stop() {
+    this.recorder?.abortCapture?.("receiver stopped");
     this.audioPlayer?.stop?.();
     this.demodulator?.stopPlayback?.();
     await this.radio.stop();
+    this._syncTelemetry();
   }
 
   async tune(frequency) {
+    this.recorder?.abortCapture?.("frequency changed");
     this.frequency = frequency;
+    this.tuner?.setFrequency?.(frequency);
+    this.waterfall?.shiftFrequency?.(frequency, this.sampleRate);
     await this.radio.setFrequency(this.frequency);
-    this.recorder?.setReceiverState({
-      frequency: this.frequency,
+    this._syncRecorderState();
+    this.vfo?.setVfos?.(this.vfos, {
+      selectedId: this.selectedVfoId,
+      centerFrequency: this.frequency,
       sampleRate: this.sampleRate,
-      gain: this.radio.getGain(),
-      ppm: this.radio.getFrequencyCorrection(),
-      source: this.radio.getDirectSamplingMethod() === 0 ? "tuner" : "direct",
     });
     this.status?.setStatus(`Tuned to ${(frequency / 1000000).toFixed(3)} MHz`);
+    this._syncTelemetry();
   }
 
   changeMode(scheme) {
-    const modes = {
-      WBFM: { scheme: "WBFM", stereo: true },
-      NBFM: { scheme: "NBFM", maxF: 5000, squelch: 0 },
-      AM: { scheme: "AM", bandwidth: 15000, squelch: 0 },
-      USB: { scheme: "USB", bandwidth: 2800, squelch: 0 },
-      LSB: { scheme: "LSB", bandwidth: 2800, squelch: 0 },
-      CW: { scheme: "CW", bandwidth: 50 },
-    };
-    this.demodulator.setMode(modes[scheme]);
-    this.status?.setStatus(`${scheme} demodulator`);
+    this.currentMode = scheme || "WBFM";
+    this.applyDemodMode();
+    this.status?.setStatus(`${this.currentMode} demodulator`);
+    this._syncTelemetry();
   }
 
   async changeRate(rate) {
+    this.recorder?.abortCapture?.("sample rate changed");
     this.sampleRate = rate;
     await this.radio.setSampleRate(this.sampleRate);
     this.recorder?.setSampleRate(this.sampleRate);
-    this.recorder?.setReceiverState({
-      frequency: this.frequency,
+    this._syncRecorderState();
+    this.vfo?.setVfos?.(this.vfos, {
+      selectedId: this.selectedVfoId,
+      centerFrequency: this.frequency,
       sampleRate: this.sampleRate,
-      gain: this.radio.getGain(),
-      ppm: this.radio.getFrequencyCorrection(),
-      source: this.radio.getDirectSamplingMethod() === 0 ? "tuner" : "direct",
     });
     this.status?.setStatus(
       `Sample rate ${(this.sampleRate / 1000000).toFixed(3)} MSPS`,
     );
+    this._syncTelemetry();
   }
 
   async changeGain(value) {
+    this.recorder?.abortCapture?.("gain changed");
     const gain = value === "auto" ? null : Number(value);
     await this.radio.setGain(gain);
-    this.recorder?.setReceiverState({
-      frequency: this.frequency,
-      sampleRate: this.sampleRate,
-      gain,
-      ppm: this.radio.getFrequencyCorrection(),
-      source: this.radio.getDirectSamplingMethod() === 0 ? "tuner" : "direct",
-    });
+    this._syncRecorderState();
     this.status?.setStatus(
       gain === null ? "Automatic gain" : `Gain ${gain} dB`,
     );
+    this._syncTelemetry();
   }
 
   async changeSource(method) {
+    this.recorder?.abortCapture?.("source changed");
     await this.radio.setDirectSamplingMethod(
       method === 1
         ? DirectSampling.I
@@ -954,18 +1718,13 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
           ? DirectSampling.Q
           : DirectSampling.Off,
     );
-    this.recorder?.setReceiverState({
-      frequency: this.frequency,
-      sampleRate: this.sampleRate,
-      gain: this.radio.getGain(),
-      ppm: this.radio.getFrequencyCorrection(),
-      source: method === 0 ? "tuner" : "direct",
-    });
+    this._syncRecorderState();
     this.status?.setStatus(
       method === 0
         ? "Tuner source"
         : `Direct sampling ${method === 1 ? "I" : "Q"}`,
     );
+    this._syncTelemetry();
   }
 }
 

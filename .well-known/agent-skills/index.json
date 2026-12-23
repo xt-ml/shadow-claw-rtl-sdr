@@ -4,6 +4,206 @@
   "description": "WebUSB RTL-SDR receiver workbench",
   "skills": [
     {
+      "name": "rtl-sdr-band-scan",
+      "type": "skill-md",
+      "description": "Scan the active RTL-SDR spectrum span for signals above the noise floor, summarize active carriers, and offer to bookmark the strongest stations.",
+      "url": "../../.agents/skills/rtl-sdr-band-scan/SKILL.md",
+      "digest": "sha256:3087206a1a938d2eb3a662f8aeef680ef7241392da71242ebf43e26725b9b22f",
+      "tools": [
+        {
+          "name": "rtl_sdr_bookmarks",
+          "url": "../../.agents/tools/rtl_sdr_bookmarks.json",
+          "digest": "sha256:2d172ef87d6ffc0d8fdfa4073a01987cf00b0831ab9fe4340a97b29aa96625e5"
+        },
+        {
+          "name": "rtl_sdr_identify_band",
+          "url": "../../.agents/tools/rtl_sdr_identify_band.json",
+          "digest": "sha256:5b972c70dfa6601125f07d8b97f51924ff39002b071d4eca81cd7c07640c3f5e"
+        },
+        {
+          "name": "rtl_sdr_scan_peaks",
+          "url": "../../.agents/tools/rtl_sdr_scan_peaks.json",
+          "digest": "sha256:0054b5441c1c43a189e7a734d34d25b3ee932059ab12381c240f6b1d54918bfe"
+        },
+        {
+          "name": "rtl_sdr_spectrum",
+          "url": "../../.agents/tools/rtl_sdr_spectrum.json",
+          "digest": "sha256:edd599d6727c8a05076c6111ed647d82906ef68a97b724bfdd1592c5f4e6e9ee"
+        },
+        {
+          "name": "rtl_sdr_status",
+          "url": "../../.agents/tools/rtl_sdr_status.json",
+          "digest": "sha256:1be3bdc23b5406ec509514fa940bda92eebe3c89617deeaf3a1771e64786048a"
+        }
+      ]
+    },
+    {
+      "name": "rtl-sdr-capture",
+      "type": "skill-md",
+      "description": "Tune a target frequency, check signal SNR, estimate file size, and run a timed SigMF IQ capture.",
+      "url": "../../.agents/skills/rtl-sdr-capture/SKILL.md",
+      "digest": "sha256:2e7889286c2f908f29df7cbdf4405071f597999794509b8440730ca6a5ac9ebb",
+      "tools": [
+        {
+          "name": "rtl_sdr_record",
+          "url": "../../.agents/tools/rtl_sdr_record.json",
+          "digest": "sha256:4f6399287a55ef497292e7029e5bf76658dce8d90a56c4b0241edd44802089b0"
+        },
+        {
+          "name": "rtl_sdr_scan_peaks",
+          "url": "../../.agents/tools/rtl_sdr_scan_peaks.json",
+          "digest": "sha256:0054b5441c1c43a189e7a734d34d25b3ee932059ab12381c240f6b1d54918bfe"
+        },
+        {
+          "name": "rtl_sdr_status",
+          "url": "../../.agents/tools/rtl_sdr_status.json",
+          "digest": "sha256:1be3bdc23b5406ec509514fa940bda92eebe3c89617deeaf3a1771e64786048a"
+        },
+        {
+          "name": "rtl_sdr_tune",
+          "url": "../../.agents/tools/rtl_sdr_tune.json",
+          "digest": "sha256:e3486781f84c82f40524a741216f9ff31c8a2db607947b8619d8f069db3a9c6a"
+        }
+      ]
+    },
+    {
+      "name": "rtl-sdr-demo-tour",
+      "type": "skill-md",
+      "description": "Launch zero-hardware Synthetic RF Demo mode and guide the user through the spectrum, waterfall, oscilloscope, and VFO features in any browser.",
+      "url": "../../.agents/skills/rtl-sdr-demo-tour/SKILL.md",
+      "digest": "sha256:3b764e4897a1996c39277a0297bf48986a1d0b381d115ab4077e22010ac09893",
+      "tools": [
+        {
+          "name": "rtl_sdr_demo",
+          "url": "../../.agents/tools/rtl_sdr_demo.json",
+          "digest": "sha256:d029f544128e73ac97f6b771e618b07724305926a35e60324b1a040f804458e6"
+        },
+        {
+          "name": "rtl_sdr_scan_peaks",
+          "url": "../../.agents/tools/rtl_sdr_scan_peaks.json",
+          "digest": "sha256:0054b5441c1c43a189e7a734d34d25b3ee932059ab12381c240f6b1d54918bfe"
+        },
+        {
+          "name": "rtl_sdr_set_mode",
+          "url": "../../.agents/tools/rtl_sdr_set_mode.json",
+          "digest": "sha256:feeb52b8ce42d874e145b8f7572b1c1f9f9564c8ff50565c69c3427ae289d6b6"
+        },
+        {
+          "name": "rtl_sdr_tune",
+          "url": "../../.agents/tools/rtl_sdr_tune.json",
+          "digest": "sha256:e3486781f84c82f40524a741216f9ff31c8a2db607947b8619d8f069db3a9c6a"
+        }
+      ]
+    },
+    {
+      "name": "rtl-sdr-identify",
+      "type": "skill-md",
+      "description": "Identify the radio service and recommended demodulation settings for the current RTL-SDR frequency.",
+      "url": "../../.agents/skills/rtl-sdr-identify/SKILL.md",
+      "digest": "sha256:b9173e57b2f3a89c26d9c9393c6358005501d71dbd6a47b932b0a3f8e1115b79",
+      "tools": [
+        {
+          "name": "rtl_sdr_identify_band",
+          "url": "../../.agents/tools/rtl_sdr_identify_band.json",
+          "digest": "sha256:5b972c70dfa6601125f07d8b97f51924ff39002b071d4eca81cd7c07640c3f5e"
+        },
+        {
+          "name": "rtl_sdr_set_mode",
+          "url": "../../.agents/tools/rtl_sdr_set_mode.json",
+          "digest": "sha256:feeb52b8ce42d874e145b8f7572b1c1f9f9564c8ff50565c69c3427ae289d6b6"
+        },
+        {
+          "name": "rtl_sdr_status",
+          "url": "../../.agents/tools/rtl_sdr_status.json",
+          "digest": "sha256:1be3bdc23b5406ec509514fa940bda92eebe3c89617deeaf3a1771e64786048a"
+        },
+        {
+          "name": "rtl_sdr_undo",
+          "url": "../../.agents/tools/rtl_sdr_undo.json",
+          "digest": "sha256:91199e16df0529ca316f4116ebcccd8a066df3d7e785dde4235e8ccd1baa156b"
+        }
+      ]
+    },
+    {
+      "name": "rtl-sdr",
+      "type": "skill-md",
+      "description": "Inspect, configure, analyze, bookmark, demo, and guide WebUSB RTL-SDR reception and SigMF recording workflows safely.",
+      "url": "../../.agents/skills/rtl-sdr/SKILL.md",
+      "digest": "sha256:839ae839a038a11d90931d0e8396d0a1f173bc7c8e652b99432c605a5a67da2b",
+      "tools": [
+        {
+          "name": "rtl_sdr_bookmarks",
+          "url": "../../.agents/tools/rtl_sdr_bookmarks.json",
+          "digest": "sha256:2d172ef87d6ffc0d8fdfa4073a01987cf00b0831ab9fe4340a97b29aa96625e5"
+        },
+        {
+          "name": "rtl_sdr_connect",
+          "url": "../../.agents/tools/rtl_sdr_connect.json",
+          "digest": "sha256:622d3435953d811afc19308660d8e1afcfd8d43d33d1f59dde90f29c79bb69d8"
+        },
+        {
+          "name": "rtl_sdr_demo",
+          "url": "../../.agents/tools/rtl_sdr_demo.json",
+          "digest": "sha256:d029f544128e73ac97f6b771e618b07724305926a35e60324b1a040f804458e6"
+        },
+        {
+          "name": "rtl_sdr_identify_band",
+          "url": "../../.agents/tools/rtl_sdr_identify_band.json",
+          "digest": "sha256:5b972c70dfa6601125f07d8b97f51924ff39002b071d4eca81cd7c07640c3f5e"
+        },
+        {
+          "name": "rtl_sdr_record",
+          "url": "../../.agents/tools/rtl_sdr_record.json",
+          "digest": "sha256:4f6399287a55ef497292e7029e5bf76658dce8d90a56c4b0241edd44802089b0"
+        },
+        {
+          "name": "rtl_sdr_scan_peaks",
+          "url": "../../.agents/tools/rtl_sdr_scan_peaks.json",
+          "digest": "sha256:0054b5441c1c43a189e7a734d34d25b3ee932059ab12381c240f6b1d54918bfe"
+        },
+        {
+          "name": "rtl_sdr_set_gain",
+          "url": "../../.agents/tools/rtl_sdr_set_gain.json",
+          "digest": "sha256:8184e24393c99320d67bfaae8e0c54f28a3720931f0092ab430c05ec1d3e03b3"
+        },
+        {
+          "name": "rtl_sdr_set_mode",
+          "url": "../../.agents/tools/rtl_sdr_set_mode.json",
+          "digest": "sha256:feeb52b8ce42d874e145b8f7572b1c1f9f9564c8ff50565c69c3427ae289d6b6"
+        },
+        {
+          "name": "rtl_sdr_spectrum",
+          "url": "../../.agents/tools/rtl_sdr_spectrum.json",
+          "digest": "sha256:edd599d6727c8a05076c6111ed647d82906ef68a97b724bfdd1592c5f4e6e9ee"
+        },
+        {
+          "name": "rtl_sdr_status",
+          "url": "../../.agents/tools/rtl_sdr_status.json",
+          "digest": "sha256:1be3bdc23b5406ec509514fa940bda92eebe3c89617deeaf3a1771e64786048a"
+        },
+        {
+          "name": "rtl_sdr_stop",
+          "url": "../../.agents/tools/rtl_sdr_stop.json",
+          "digest": "sha256:5ce73f52b5d685a80ad9dd96e6834bf26f4c09cd2aa2a6e1fcce6430bca5d613"
+        },
+        {
+          "name": "rtl_sdr_tune",
+          "url": "../../.agents/tools/rtl_sdr_tune.json",
+          "digest": "sha256:e3486781f84c82f40524a741216f9ff31c8a2db607947b8619d8f069db3a9c6a"
+        },
+        {
+          "name": "rtl_sdr_undo",
+          "url": "../../.agents/tools/rtl_sdr_undo.json",
+          "digest": "sha256:91199e16df0529ca316f4116ebcccd8a066df3d7e785dde4235e8ccd1baa156b"
+        },
+        {
+          "name": "rtl_sdr_vfo",
+          "url": "../../.agents/tools/rtl_sdr_vfo.json",
+          "digest": "sha256:6cde76511160d29d29a51fbb2a0811ac6984bf33e41b875497b5242cd1404575"
+        }
+      ]
+    },
+    {
       "name": "skill-creator",
       "type": "skill-md",
       "description": "Create, edit, review, and validate ShadowClaw declarative skills and their supporting resources.",
@@ -46,22 +246,88 @@
       "digest": "sha256:daf69f22c7c852b10122ef06812f760d97a31dde098450e41a4b4a65549c030c"
     },
     {
+      "name": "rtl_sdr_bookmarks",
+      "description": "Manage or inspect station bookmark operations (list, add, remove, presets) using validated parameters.",
+      "url": "../../.agents/tools/rtl_sdr_bookmarks.json",
+      "digest": "sha256:2d172ef87d6ffc0d8fdfa4073a01987cf00b0831ab9fe4340a97b29aa96625e5"
+    },
+    {
+      "name": "rtl_sdr_connect",
+      "description": "Request WebUSB connection instructions. Never triggers WebUSB permission without a direct user gesture.",
+      "url": "../../.agents/tools/rtl_sdr_connect.json",
+      "digest": "sha256:622d3435953d811afc19308660d8e1afcfd8d43d33d1f59dde90f29c79bb69d8"
+    },
+    {
+      "name": "rtl_sdr_demo",
+      "description": "Start or stop the built-in Synthetic RF Demo signal source (works in any browser without WebUSB or hardware).",
+      "url": "../../.agents/tools/rtl_sdr_demo.json",
+      "digest": "sha256:d029f544128e73ac97f6b771e618b07724305926a35e60324b1a040f804458e6"
+    },
+    {
+      "name": "rtl_sdr_identify_band",
+      "description": "Identify the likely RF service, recommended demodulation mode, and bandwidth for a frequency in Hertz (read-only).",
+      "url": "../../.agents/tools/rtl_sdr_identify_band.json",
+      "digest": "sha256:5b972c70dfa6601125f07d8b97f51924ff39002b071d4eca81cd7c07640c3f5e"
+    },
+    {
+      "name": "rtl_sdr_record",
+      "description": "Validate and prepare SigMF IQ recording parameters (manual or timed capture).",
+      "url": "../../.agents/tools/rtl_sdr_record.json",
+      "digest": "sha256:4f6399287a55ef497292e7029e5bf76658dce8d90a56c4b0241edd44802089b0"
+    },
+    {
+      "name": "rtl_sdr_scan_peaks",
+      "description": "Scan the active spectrum capture for peaks above the estimated noise floor (read-only). In headless mode without an open workbench, returns an empty peak list with instructions.",
+      "url": "../../.agents/tools/rtl_sdr_scan_peaks.json",
+      "digest": "sha256:0054b5441c1c43a189e7a734d34d25b3ee932059ab12381c240f6b1d54918bfe"
+    },
+    {
+      "name": "rtl_sdr_set_gain",
+      "description": "Set RTL-SDR RF gain in dB, or \"auto\" for automatic gain control.",
+      "url": "../../.agents/tools/rtl_sdr_set_gain.json",
+      "digest": "sha256:8184e24393c99320d67bfaae8e0c54f28a3720931f0092ab430c05ec1d3e03b3"
+    },
+    {
+      "name": "rtl_sdr_set_mode",
+      "description": "Validate and prepare demodulation mode settings (WBFM, NBFM, AM, USB, LSB, CW) with optional bandwidth and squelch.",
+      "url": "../../.agents/tools/rtl_sdr_set_mode.json",
+      "digest": "sha256:feeb52b8ce42d874e145b8f7572b1c1f9f9564c8ff50565c69c3427ae289d6b6"
+    },
+    {
+      "name": "rtl_sdr_spectrum",
+      "description": "Return current spectrum display defaults and FFT configuration metadata (read-only).",
+      "url": "../../.agents/tools/rtl_sdr_spectrum.json",
+      "digest": "sha256:edd599d6727c8a05076c6111ed647d82906ef68a97b724bfdd1592c5f4e6e9ee"
+    },
+    {
       "name": "rtl_sdr_status",
       "description": "Return RTL-SDR receiver state, center frequency, sample rate, gain, mode, and source.",
       "url": "../../.agents/tools/rtl_sdr_status.json",
-      "digest": "sha256:9f0643b841fb3054442507bbedca1bc6f031f454e0e82460e0306abe6a3bc447"
+      "digest": "sha256:1be3bdc23b5406ec509514fa940bda92eebe3c89617deeaf3a1771e64786048a"
     },
     {
       "name": "rtl_sdr_stop",
       "description": "Stop RTL-SDR reception. This is a consequential command.",
       "url": "../../.agents/tools/rtl_sdr_stop.json",
-      "digest": "sha256:bbf0c44bbc72efd8ce8c36e20dd299a51bd4b1e0bfa4cdfc5b7a82d2c129bce0"
+      "digest": "sha256:5ce73f52b5d685a80ad9dd96e6834bf26f4c09cd2aa2a6e1fcce6430bca5d613"
     },
     {
       "name": "rtl_sdr_tune",
       "description": "Tune the RTL-SDR receiver to a center frequency in Hertz. This is a consequential command.",
       "url": "../../.agents/tools/rtl_sdr_tune.json",
-      "digest": "sha256:b71b64e8cb2211f2f01c958adcefef7bf90aa0f8e1b5bf2660074f4ea809996f"
+      "digest": "sha256:e3486781f84c82f40524a741216f9ff31c8a2db607947b8619d8f069db3a9c6a"
+    },
+    {
+      "name": "rtl_sdr_undo",
+      "description": "Revert the last consequential agent tuning or mode change in the active RTL-SDR workbench.",
+      "url": "../../.agents/tools/rtl_sdr_undo.json",
+      "digest": "sha256:91199e16df0529ca316f4116ebcccd8a066df3d7e785dde4235e8ccd1baa156b"
+    },
+    {
+      "name": "rtl_sdr_vfo",
+      "description": "Validate a Virtual Frequency Oscillator (VFO) action (list, add, update, remove) without directly invoking WebUSB.",
+      "url": "../../.agents/tools/rtl_sdr_vfo.json",
+      "digest": "sha256:6cde76511160d29d29a51fbb2a0811ac6984bf33e41b875497b5242cd1404575"
     }
   ],
   "scripts": [
@@ -75,19 +341,31 @@
       "name": "shadow-claw-rtl-sdr-adsb",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-adsb.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-adsb.js",
-      "digest": "sha256:9f06311534554c32b190ef2d5c08d1ed23745a05f7a91f2e3577df3553ccedd3"
+      "digest": "sha256:9f8102cc3ae29d001630e9a04d46b3e4156574f422936ea03426a3457c4cd11a"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-agent-bridge",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-agent-bridge.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-agent-bridge.js",
+      "digest": "sha256:318fb23919325995b24c01418be170630094cf758fc4b736ff60b1e3a8269ed0"
     },
     {
       "name": "shadow-claw-rtl-sdr-bookmarks-panel",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-bookmarks-panel.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-bookmarks-panel.js",
-      "digest": "sha256:4909f9a444f2618318b1a772548fb1d834671cbd4ea057dab68314e21c9360d2"
+      "digest": "sha256:a255c67bd5aff4fa7bde996b2f785194d31a293fc9405c65803c91df6bf96ffc"
     },
     {
       "name": "shadow-claw-rtl-sdr-bookmarks",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-bookmarks.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-bookmarks.js",
-      "digest": "sha256:5fbea2b940cf08ae02da97c1d0b8b0e87353c9b470b2f806b99785e30132b798"
+      "digest": "sha256:9c315df6df7343f4731e1ad24f90d07526d5b427bda246ef02289195822158e5"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-canvas-utils",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-canvas-utils.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-canvas-utils.js",
+      "digest": "sha256:79388fa32f1171595e1096a9e6cefeba3f55a68cf8a83b7ce39fff2f0d46b445"
     },
     {
       "name": "shadow-claw-rtl-sdr-control-panel",
@@ -105,7 +383,7 @@
       "name": "shadow-claw-rtl-sdr-mode",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-mode.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-mode.js",
-      "digest": "sha256:4cc30d50d958f801708f3081a87de85167373d1022334d74a83c1ae6872baabe"
+      "digest": "sha256:044e5ea664472bf149a3b5b668f2466c51793419ed3e3a1c9c6d229b1fe63045"
     },
     {
       "name": "shadow-claw-rtl-sdr-number-drag",
@@ -117,19 +395,19 @@
       "name": "shadow-claw-rtl-sdr-oscilloscope",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-oscilloscope.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-oscilloscope.js",
-      "digest": "sha256:75dc9aea99e28201d326aa8c5ae8fcc40e373bf8834523ce2125a03fc4f9ad98"
+      "digest": "sha256:fd19592296edf300bd39ccfd73a92164c017bee63514bc684a12b316692911d4"
     },
     {
       "name": "shadow-claw-rtl-sdr-player",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-player.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-player.js",
-      "digest": "sha256:cc29eb7983757931390e20581b47b3f0d0c66ee475dd8701a08061f791ccceef"
+      "digest": "sha256:a08c37b872ddf1697c681d9f9c27aa96949f91140a248b693312a776dc511620"
     },
     {
       "name": "shadow-claw-rtl-sdr-radio-commands",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-radio-commands.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-radio-commands.js",
-      "digest": "sha256:094180c89446732883a2391e2402720b5e7768eb4ab560084a456a29720a51ae"
+      "digest": "sha256:cad0d77efe65ff1cb2d6372c8b9bab7db18684e7892ae10fe426c5f89533775e"
     },
     {
       "name": "shadow-claw-rtl-sdr-rds-panel",
@@ -141,49 +419,61 @@
       "name": "shadow-claw-rtl-sdr-rds",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-rds.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-rds.js",
-      "digest": "sha256:5b85409f3d8095f5246854d483c16ab62cd23f6f75815b23a7fa4613cdb3624b"
+      "digest": "sha256:f446d5f50bb8e43126f6d1f24f97287e6b1ddbc35d03e7bab1f6b87513e5efda"
     },
     {
       "name": "shadow-claw-rtl-sdr-recorder",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-recorder.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-recorder.js",
-      "digest": "sha256:416fa9ab1e832153d7a70d17be73f589e4ede349f250cf41a8b2974006637d80"
+      "digest": "sha256:b756182f9f687d29c63604c84701f478ddbc4630329dd6f9fcf194cd4f6d84d1"
     },
     {
       "name": "shadow-claw-rtl-sdr-recording",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-recording.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-recording.js",
-      "digest": "sha256:583437a6f1a32ece13839a92b197d17c7939fb03f9aaf0f706a9232c5343ce23"
+      "digest": "sha256:a6e02ac5cda98d1a53aca436f15f78eb79d0bca69889209f5ebcab645fa139c5"
     },
     {
       "name": "shadow-claw-rtl-sdr-replay-panel",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-replay-panel.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-replay-panel.js",
-      "digest": "sha256:f2e702b4714882bc9cebb6edd5d721ef43730d970a29b2807b2ee862e7603166"
+      "digest": "sha256:360b8f4e534953e0f180ac3cefff5589c5d085406500d9093df3df821b195e38"
     },
     {
       "name": "shadow-claw-rtl-sdr-replay",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-replay.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-replay.js",
-      "digest": "sha256:e88d177ee9f1ad324aeb4bc2e341d0fa720bdb1902af0352b3adc95c6b6c8f93"
+      "digest": "sha256:a0283fcceb99fb2e604d731cbc4867a2e4795436030c347afaa4dc3b255ff7d0"
     },
     {
       "name": "shadow-claw-rtl-sdr-scope-math",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-scope-math.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-scope-math.js",
-      "digest": "sha256:3e622b80afbd875bfbdf2ff595851e6ef6e8641c32440780a54c1a2192c27f63"
+      "digest": "sha256:df48f4a1a105bc4ca01c2b351a3c134061788a0422af5abc0eb0b6bc41d1c670"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-settings",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-settings.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-settings.js",
+      "digest": "sha256:a33bd49190b0159d4498aea53ef5f744de17fcadb36b49e96cef2fa4bdfdbc94"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-signal-analysis",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-signal-analysis.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-signal-analysis.js",
+      "digest": "sha256:0946396b122b6d00a7dd7288dfa7bde2471760a30c770865e1019be856d1bb4e"
     },
     {
       "name": "shadow-claw-rtl-sdr-source",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-source.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-source.js",
-      "digest": "sha256:78fee142ea4bb6a8582d2ed1c6a4488884b2bbdbadbf9818a1bce84e90b3aeb5"
+      "digest": "sha256:3766be9f0955caf9df68b78b8d09a9f18fb2ca40f32abde585090bc32df4fe4a"
     },
     {
       "name": "shadow-claw-rtl-sdr-spectrum-math",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-spectrum-math.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-spectrum-math.js",
-      "digest": "sha256:f3844426c9b1af1a1db96671a31ef76d16a3ca4e00b039e84032a79ca1d49450"
+      "digest": "sha256:ab708bea0ca53b2cecad9c5812546a7cd7750534085ad72dec8ba5becec49e1a"
     },
     {
       "name": "shadow-claw-rtl-sdr-spectrum-worker",
@@ -195,13 +485,19 @@
       "name": "shadow-claw-rtl-sdr-spectrum",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-spectrum.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-spectrum.js",
-      "digest": "sha256:e1e5b6fce45091f6deccd9075a7849abfbbb46a9521539640555bd3d2655dcdf"
+      "digest": "sha256:48e46e997ba7c7f5bd32a603fd81db73464dc0cb1202c38a4752d41ac806cea1"
     },
     {
       "name": "shadow-claw-rtl-sdr-status",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-status.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-status.js",
-      "digest": "sha256:83159f48d92ee3f3e3c0e86338f089e06f1635f4da796ecc29348c51c42b559b"
+      "digest": "sha256:28c8d8a18ed2784f34d2912ba7f3c758041e07e38562b623d64179ca9d64fd43"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-synthetic-source",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-synthetic-source.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-synthetic-source.js",
+      "digest": "sha256:053d6f6cf683665c471b9e3ef81c5b67e519b2069635397147f72c735be815f0"
     },
     {
       "name": "shadow-claw-rtl-sdr-test-mocks",
@@ -213,31 +509,37 @@
       "name": "shadow-claw-rtl-sdr-tuner",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-tuner.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-tuner.js",
-      "digest": "sha256:be1fceb6c98c4d4f260382c12fa415321ec517078894c011005bc3f0481696f4"
+      "digest": "sha256:68e2869c8cc06f1e039ac2170cae0512b721f6208564e58d3915ec36ebcd6d22"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-types",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-types.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-types.js",
+      "digest": "sha256:b76979dd61792cd8ea007bf4ee271856388db15aa03e69c33375ddd35a0caca0"
     },
     {
       "name": "shadow-claw-rtl-sdr-vfo-state",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-vfo-state.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-vfo-state.js",
-      "digest": "sha256:79be98868c1b7b57516db2e12abe086bf4e717cc098a28cdababcb38304b56b2"
+      "digest": "sha256:7b8805341e18a4b4c38e94641ef423ffb91b7dc785b610c6b88265e500c01eb7"
     },
     {
       "name": "shadow-claw-rtl-sdr-vfo",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-vfo.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-vfo.js",
-      "digest": "sha256:13161681c0ec1dd915b38ab303548a46b26cd8379d83668ad773e7c29bbfea98"
+      "digest": "sha256:197fa0869d10b50800389d0af0214611ed249a72c5686eddd848ec1598e9ff64"
     },
     {
       "name": "shadow-claw-rtl-sdr-waterfall",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-waterfall.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-waterfall.js",
-      "digest": "sha256:60437bc0548322a5f3f2c24edd2da72a4df83cc94cce6086b75ab95d432ac27e"
+      "digest": "sha256:6572fb0e44c21943654742d97234b8050e15fd9373f4970dcaaa0824503c385d"
     },
     {
       "name": "shadow-claw-rtl-sdr-workbench",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-workbench.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-workbench.js",
-      "digest": "sha256:517ae46e498a96dcdeb889f2cbe3403ce0cba962a7af34b116cd490b9e2a26f7"
+      "digest": "sha256:7f993b7fa08f69b13f08529b7ae9d75935209ccb1c3b466dda714b7fb6bcd950"
     },
     {
       "name": "starter-tools",
@@ -249,15 +551,28 @@
   "dependencies": {
     "tools": [
       "../../.agents/tools/generate_random_number.json",
+      "../../.agents/tools/rtl_sdr_bookmarks.json",
+      "../../.agents/tools/rtl_sdr_connect.json",
+      "../../.agents/tools/rtl_sdr_demo.json",
+      "../../.agents/tools/rtl_sdr_identify_band.json",
+      "../../.agents/tools/rtl_sdr_record.json",
+      "../../.agents/tools/rtl_sdr_scan_peaks.json",
+      "../../.agents/tools/rtl_sdr_set_gain.json",
+      "../../.agents/tools/rtl_sdr_set_mode.json",
+      "../../.agents/tools/rtl_sdr_spectrum.json",
       "../../.agents/tools/rtl_sdr_status.json",
       "../../.agents/tools/rtl_sdr_stop.json",
-      "../../.agents/tools/rtl_sdr_tune.json"
+      "../../.agents/tools/rtl_sdr_tune.json",
+      "../../.agents/tools/rtl_sdr_undo.json",
+      "../../.agents/tools/rtl_sdr_vfo.json"
     ],
     "scripts": [
       "../../.agents/scripts/shadow-claw-rtl-sdr-adsb-panel.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-adsb.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-agent-bridge.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-bookmarks-panel.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-bookmarks.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-canvas-utils.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-control-panel.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-fft.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-mode.js",
@@ -272,13 +587,17 @@
       "../../.agents/scripts/shadow-claw-rtl-sdr-replay-panel.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-replay.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-scope-math.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-settings.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-signal-analysis.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-source.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-spectrum-math.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-spectrum-worker.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-spectrum.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-status.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-synthetic-source.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-test-mocks.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-tuner.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-types.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-vfo-state.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-vfo.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-waterfall.js",

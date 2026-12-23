@@ -2,22 +2,27 @@
 
 > RTL2832U WebUSB receiver workbench with live audio demodulation, built with ShadowClaw.
 
-Use the workbench in a Chromium-based browser (such as Chrome, Edge, Opera, or Samsung Internet on desktop or Android) over HTTPS or `localhost`. WebUSB must be available, and the user must select the RTL-SDR dongle through the browser.
+Use the workbench in a Chromium-based browser (such as Chrome, Edge, Opera, or Samsung Internet on desktop or Android) over HTTPS or `localhost`. WebUSB must be available, and the user must select the RTL-SDR dongle through the browser. A built-in **Synthetic RF Demo** source runs without hardware or WebUSB on any modern browser.
 
 ## Docs
 
 - [README](https://xt-ml.github.io/shadow-claw-rtl-sdr/README.md): Project setup and local development
 - [AGENTS.md](https://xt-ml.github.io/shadow-claw-rtl-sdr/AGENTS.md): Repository conventions and implementation guidance
-- [Architecture](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/architecture/): Signal pipeline and performance boundaries
-- [Workbench](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/workbench/): Controls, visualizers, and card reordering
-- [Recording & Replay](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/recording-replay/): SigMF capture and replay
-- [Troubleshooting](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/troubleshooting/): WebUSB, audio, replay, and visualizer guidance
-- [Attribution](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/attribution/): Libraries and provenance
+- [Architecture](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/architecture/): Signal pipeline, Agentic SDR layer, and performance boundaries
+- [Workbench](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/workbench/): Demo signal, controls, visualizers, Agent Control strip, and dock/card layout
+- [Recording & Replay](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/recording-replay/): Streaming/Blob SigMF capture and paced replay with seek/speed
+- [Troubleshooting](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/troubleshooting/): Demo mode, WebUSB, audio, replay, agent lock, and visualizer guidance
+- [Attribution](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/attribution/): Libraries, radioreceiver UX patterns, and provenance
 
 ## Pages
 
 - [Home](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/)
 - [RTL-SDR WebUSB Workbench](https://xt-ml.github.io/shadow-claw-rtl-sdr/main/rtl-sdr/)
+
+## Agent Tools & Skills
+
+- Declarative tools (14): `rtl_sdr_status`, `rtl_sdr_spectrum`, `rtl_sdr_scan_peaks`, `rtl_sdr_identify_band`, `rtl_sdr_connect` (user-gesture notice only), `rtl_sdr_demo`, `rtl_sdr_tune`, `rtl_sdr_set_mode`, `rtl_sdr_set_gain`, `rtl_sdr_stop`, `rtl_sdr_vfo`, `rtl_sdr_bookmarks`, `rtl_sdr_record`, `rtl_sdr_undo`
+- Skills (5): `rtl-sdr`, `rtl-sdr-band-scan`, `rtl-sdr-identify`, `rtl-sdr-capture`, `rtl-sdr-demo-tour`
 
 ## Related
 

@@ -64,3 +64,30 @@ test("mock sample receiver copies I/Q blocks and tracks sample rate", () => {
   assert.ok(Math.abs(receiver.blocks[0].I[0] - 0.1) < 0.0001);
   assert.ok(Math.abs(receiver.blocks[0].I[1] - 0.2) < 0.0001);
 });
+
+test("radio state transitions cover ready, receiving, stopped, and error", async () => {
+  const { createRadioStateTracker } =
+    await import("../.agents/scripts/shadow-claw-rtl-sdr-radio-commands.js");
+  const tracker = createRadioStateTracker();
+  assert.equal(tracker.getState(), "ready");
+
+  tracker.handleEvent({ type: "started" });
+  assert.equal(tracker.getState(), "receiving");
+
+  tracker.handleEvent({ type: "stopped" });
+  assert.equal(tracker.getState(), "stopped");
+
+  tracker.handleEvent({ type: "error", exception: new Error("USB lost") });
+  assert.equal(tracker.getState(), "error");
+  assert.match(tracker.getMessage(), /USB lost/);
+});
+
+test("mock RTL source handles direct sampling source changes and close", async () => {
+  const source = new MockRtlSource();
+  await source.setParameter("direct_sampling_method", 2);
+  assert.equal(source.getDirectSamplingMethod(), 2);
+  const block = await source.readSamples(4);
+  assert.equal(block.data.directSampling, true);
+  await source.close();
+  assert.equal(source.getCommands().at(-1).name, "close");
+});

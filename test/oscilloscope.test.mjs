@@ -57,3 +57,72 @@ test("waveform falls back to I/Q samples and never reports waiting when I/Q exis
     1,
   );
 });
+
+test("mocked canvas oscilloscope helper renders waveform, constellation, I, Q, empty, and no-context states", async () => {
+  const { renderScopeCanvas } =
+    await import("../.agents/scripts/shadow-claw-rtl-sdr-scope-math.js");
+
+  function makeMockCanvas(hasCtx = true) {
+    const ops = [];
+    const ctx = hasCtx
+      ? {
+          clearRect: (...a) => ops.push(["clearRect", ...a]),
+          fillRect: (...a) => ops.push(["fillRect", ...a]),
+          beginPath: () => ops.push(["beginPath"]),
+          moveTo: (...a) => ops.push(["moveTo", ...a]),
+          lineTo: (...a) => ops.push(["lineTo", ...a]),
+          stroke: () => ops.push(["stroke"]),
+          fillStyle: "",
+          strokeStyle: "",
+          lineWidth: 1,
+        }
+      : null;
+    return {
+      width: 280,
+      height: 180,
+      getContext: () => ctx,
+      ops,
+    };
+  }
+
+  const noCtx = makeMockCanvas(false);
+  const noCtxResult = renderScopeCanvas(noCtx, {
+    mode: "waveform",
+    i: new Float32Array(),
+    q: new Float32Array(),
+    audio: new Float32Array(),
+    grid: true,
+  });
+  assert.equal(noCtxResult.rendered, false);
+  assert.match(noCtxResult.readout, /unavailable/i);
+
+  const empty = makeMockCanvas(true);
+  const emptyResult = renderScopeCanvas(empty, {
+    mode: "waveform",
+    i: new Float32Array(),
+    q: new Float32Array(),
+    audio: new Float32Array(),
+    grid: true,
+  });
+  assert.equal(emptyResult.rendered, true);
+  assert.match(emptyResult.readout, /Waiting for I\/Q or audio samples/);
+
+  const iData = new Float32Array([-0.5, 0, 0.5]);
+  const qData = new Float32Array([0.5, -0.25, 0.25]);
+  for (const mode of ["waveform", "constellation", "i", "q"]) {
+    const canvas = makeMockCanvas(true);
+    const result = renderScopeCanvas(canvas, {
+      mode,
+      i: iData,
+      q: qData,
+      audio: new Float32Array(),
+      grid: true,
+    });
+    assert.equal(result.rendered, true, mode);
+    assert.ok(
+      canvas.ops.some((op) => op[0] === "lineTo"),
+      mode,
+    );
+    assert.match(result.readout, /Peak/, mode);
+  }
+});

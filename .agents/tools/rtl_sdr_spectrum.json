@@ -1,0 +1,16 @@
+{
+  "name": "rtl_sdr_spectrum",
+  "description": "Return current spectrum display defaults and FFT configuration metadata (read-only).",
+  "annotations": {
+    "readOnlyHint": true,
+    "consequentialHint": false
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {}
+  },
+  "execution": {
+    "type": "javascript",
+    "code": "return {ok:true, fftSize:2048, dbFloor:-100, dbCeiling:0, waterfallDepth:64, palette:'neutral'};"
+  }
+}

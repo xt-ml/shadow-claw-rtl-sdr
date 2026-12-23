@@ -56,3 +56,66 @@ export function isVfoInBandwidth(
   const vfoHigh = vfoFrequency + Math.max(0, bandwidth) / 2;
   return vfoLow >= captureLow && vfoHigh <= captureHigh;
 }
+
+/**
+ * Snap a frequency in Hertz to the nearest multiple of `stepHz`.
+ * @param {number} frequency
+ * @param {number} stepHz
+ * @returns {number}
+ */
+export function snapFrequency(frequency, stepHz) {
+  const f = Number(frequency);
+  const s = Number(stepHz);
+  if (!Number.isFinite(f)) return 100000000;
+  if (!Number.isFinite(s) || s <= 0) return Math.round(f);
+  return Math.round(f / s) * s;
+}
+
+/**
+ * Apply a converter/LO offset in Hertz to a display/tuned frequency.
+ * @param {number} frequency
+ * @param {number} offsetHz
+ * @returns {number}
+ */
+export function applyFrequencyOffset(frequency, offsetHz) {
+  const f = Number(frequency) || 0;
+  const o = Number(offsetHz) || 0;
+  return Math.round(f + o);
+}
+
+/**
+ * Return true if another VFO already uses the same center frequency.
+ * @param {Array<{ id: string, frequency: number }>} vfos
+ * @param {number} frequency
+ * @param {string | null} [excludeId]
+ * @returns {boolean}
+ */
+export function hasDuplicateVfoFrequency(vfos, frequency, excludeId = null) {
+  const target = Math.round(Number(frequency));
+  return (vfos || []).some(
+    (vfo) => vfo.id !== excludeId && Math.round(vfo.frequency) === target,
+  );
+}
+
+/**
+ * Validate and normalize an arbitrary stored VFO array, recovering safely with
+ * a single default VFO if the payload is missing or corrupted.
+ * @param {unknown} raw
+ * @param {number} [defaultFrequency]
+ */
+export function normalizeVfoList(raw, defaultFrequency = 100000000) {
+  const list = [];
+  if (Array.isArray(raw)) {
+    for (const item of raw) {
+      if (!item || typeof item !== "object") continue;
+      if (!validateVfoFrequency(Number(item.frequency))) continue;
+      try {
+        list.push(createVfo(item));
+      } catch (_) {}
+    }
+  }
+  if (!list.length) {
+    return [createVfo({ id: "vfo-1", frequency: defaultFrequency })];
+  }
+  return list;
+}

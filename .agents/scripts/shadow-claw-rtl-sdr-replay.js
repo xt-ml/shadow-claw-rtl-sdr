@@ -1,3 +1,8 @@
+/**
+ * @fileoverview Local SigMF IQ replay source with paced reads, seek clamping,
+ * pause/resume, playback speed control, and EOF signaling.
+ */
+
 export function parseSigMfMetadata(metadata) {
   const capture = metadata?.captures?.[0] || {};
   return {
@@ -18,8 +23,7 @@ export function replayDuration(byteLength, sampleRate, format) {
     sampleRate <= 0
   )
     return 0;
-  const bytesPerComplexSample =
-    format === "ci8" ? 2 : format === "ci16_le" ? 4 : 8;
+  const bytesPerComplexSample = bytesPerReplayComplexSample(format);
   return byteLength / bytesPerComplexSample / sampleRate;
 }
 
@@ -93,7 +97,53 @@ export class SigMfReplaySource {
     this.sampleOffset = 0;
     this.atEnd = false;
     this.eofDispatched = false;
+    this.paused = false;
+    this.playbackRate = 1;
     this._readLock = Promise.resolve();
+  }
+
+  getTotalSamples() {
+    if (!this.arrayBuffer) return 0;
+    return Math.floor(
+      this.arrayBuffer.byteLength / bytesPerReplayComplexSample(this.format),
+    );
+  }
+
+  /**
+   * Seek safely to a complex sample offset, clamped to [0, totalSamples].
+   * @param {number} offset
+   * @returns {number}
+   */
+  seekToSample(offset) {
+    const total = this.getTotalSamples();
+    const num = Number(offset);
+    const clamped = Number.isFinite(num)
+      ? Math.max(0, Math.min(total, Math.round(num)))
+      : 0;
+    this.sampleOffset = clamped;
+    this.atEnd = clamped >= total;
+    this.eofDispatched = false;
+    return clamped;
+  }
+
+  pause() {
+    this.paused = true;
+  }
+
+  resume() {
+    this.paused = false;
+  }
+
+  /**
+   * Set playback rate multiplier clamped to [0.25, 4].
+   * @param {number} rate
+   * @returns {number}
+   */
+  setPlaybackRate(rate) {
+    const num = Number(rate);
+    if (!Number.isFinite(num)) return this.playbackRate;
+    this.playbackRate = Math.max(0.25, Math.min(4, num));
+    return this.playbackRate;
   }
 
   async setSampleRate(sampleRate) {
@@ -112,6 +162,7 @@ export class SigMfReplaySource {
     this.sampleOffset = 0;
     this.atEnd = false;
     this.eofDispatched = false;
+    this.paused = false;
   }
 
   async readSamples(length) {
@@ -122,6 +173,16 @@ export class SigMfReplaySource {
   }
 
   async readSamplesSerial(length) {
+    if (this.paused) {
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      return {
+        I: new Float32Array(),
+        Q: new Float32Array(),
+        frequency: this.centerFrequency,
+        data: { replay: true, paused: true },
+      };
+    }
+
     const block = decodeSigMfBlock(
       this.arrayBuffer,
       this.format,
@@ -155,14 +216,13 @@ export class SigMfReplaySource {
         new CustomEvent("shadow-claw-rtl-sdr-replay-progress", {
           detail: {
             sampleOffset: this.sampleOffset,
-            sampleCount:
-              this.arrayBuffer.byteLength /
-              bytesPerReplayComplexSample(this.format),
+            sampleCount: this.getTotalSamples(),
           },
         }),
       );
     }
-    const playbackDuration = block.I.length / this.sampleRate;
+    const playbackDuration =
+      block.I.length / (this.sampleRate * Math.max(0.25, this.playbackRate));
     if (playbackDuration > 0) {
       await new Promise((resolve) =>
         setTimeout(resolve, playbackDuration * 1000),
@@ -185,14 +245,16 @@ export class SigMfReplaySourceProvider {
     this.format = format;
     this.centerFrequency = centerFrequency;
     this.sampleRate = sampleRate;
+    this.activeSource = null;
   }
 
   async get() {
-    return new SigMfReplaySource(
+    this.activeSource = new SigMfReplaySource(
       this.arrayBuffer,
       this.format,
       this.centerFrequency,
       this.sampleRate,
     );
+    return this.activeSource;
   }
 }

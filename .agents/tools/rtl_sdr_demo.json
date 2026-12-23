@@ -1,0 +1,22 @@
+{
+  "name": "rtl_sdr_demo",
+  "description": "Start or stop the built-in Synthetic RF Demo signal source (works in any browser without WebUSB or hardware).",
+  "annotations": {
+    "readOnlyHint": false,
+    "consequentialHint": true
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["action"],
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": ["start", "stop", "status"]
+      }
+    }
+  },
+  "execution": {
+    "type": "javascript",
+    "code": "const input=data?JSON.parse(data):{}; if(!['start','stop','status'].includes(input.action)){return {ok:false, error:'Unsupported demo action'};} return {ok:true, action:input.action, source:'synthetic-demo', stations:[100000000,100450000,121500000,146520000,162550000]};"
+  }
+}

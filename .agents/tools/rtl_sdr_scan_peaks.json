@@ -1,0 +1,29 @@
+{
+  "name": "rtl_sdr_scan_peaks",
+  "description": "Scan the active spectrum capture for peaks above the estimated noise floor (read-only). In headless mode without an open workbench, returns an empty peak list with instructions.",
+  "annotations": {
+    "readOnlyHint": true,
+    "consequentialHint": false
+  },
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "thresholdDb": {
+        "type": "number",
+        "minimum": 3,
+        "maximum": 60,
+        "description": "Minimum dB above noise floor (default 12)."
+      },
+      "maxPeaks": {
+        "type": "number",
+        "minimum": 1,
+        "maximum": 20,
+        "description": "Maximum number of peaks to return (default 5)."
+      }
+    }
+  },
+  "execution": {
+    "type": "javascript",
+    "code": "const input=data?JSON.parse(data):{}; const thresholdDb=Number.isFinite(Number(input.thresholdDb))?Number(input.thresholdDb):12; const maxPeaks=Number.isFinite(Number(input.maxPeaks))?Number(input.maxPeaks):5; return {ok:true, action:'scan_peaks', thresholdDb, maxPeaks, peaks:[], note:'Connect or start Demo Signal in the RTL-SDR workbench to inspect live spectrum peaks.'};"
+  }
+}

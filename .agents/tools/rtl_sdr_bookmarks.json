@@ -1,0 +1,33 @@
+{
+  "name": "rtl_sdr_bookmarks",
+  "description": "Manage or inspect station bookmark operations (list, add, remove, presets) using validated parameters.",
+  "annotations": {
+    "readOnlyHint": false,
+    "consequentialHint": false
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["action"],
+    "properties": {
+      "action": {
+        "type": "string",
+        "enum": ["list", "add", "remove", "presets"]
+      },
+      "id": { "type": "string" },
+      "label": { "type": "string" },
+      "frequency": {
+        "type": "number",
+        "minimum": 24000000,
+        "maximum": 1766000000
+      },
+      "mode": {
+        "type": "string",
+        "enum": ["WBFM", "NBFM", "AM", "USB", "LSB", "CW"]
+      }
+    }
+  },
+  "execution": {
+    "type": "javascript",
+    "code": "const input=data?JSON.parse(data):{}; const valid=['list','add','remove','presets']; if(!valid.includes(input.action)){return {ok:false, error:'Unsupported bookmark action'};} return {ok:true, action:input.action, id:input.id??null, label:input.label??null, frequency:input.frequency??null};"
+  }
+}

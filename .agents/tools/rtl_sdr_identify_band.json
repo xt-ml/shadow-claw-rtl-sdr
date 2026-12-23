@@ -1,0 +1,24 @@
+{
+  "name": "rtl_sdr_identify_band",
+  "description": "Identify the likely RF service, recommended demodulation mode, and bandwidth for a frequency in Hertz (read-only).",
+  "annotations": {
+    "readOnlyHint": true,
+    "consequentialHint": false
+  },
+  "input_schema": {
+    "type": "object",
+    "required": ["frequency"],
+    "properties": {
+      "frequency": {
+        "type": "number",
+        "minimum": 24000000,
+        "maximum": 1766000000,
+        "description": "Frequency in Hertz."
+      }
+    }
+  },
+  "execution": {
+    "type": "javascript",
+    "code": "const input=data?JSON.parse(data):{}; const f=Number(input.frequency); if(!Number.isFinite(f)){return {ok:false, error:'Provide a valid frequency in Hertz'};} const bands=[[162400000,162550000,'NOAA Weather Radio','NBFM',12500],[1089000000,1091000000,'ADS-B (1090 MHz)','AM',2000000],[433050000,434790000,'ISM 433 MHz','AM',25000],[156000000,158000000,'Marine VHF','NBFM',12500],[144000000,148000000,'2m Amateur Radio','NBFM',12500],[87500000,108000000,'FM Broadcast','WBFM',150000],[902000000,928000000,'ISM 915 MHz','NBFM',50000],[108000000,137000000,'Aviation Airband (AM)','AM',15000],[420000000,450000000,'70cm Amateur Radio','NBFM',12500]]; const hit=bands.find((b)=>f>=b[0]&&f<=b[1]); return hit?{ok:true, frequency:f, service:hit[2], recommendedMode:hit[3], recommendedBandwidth:hit[4], matched:true}:{ok:true, frequency:f, service:'Unlisted / General VHF-UHF', recommendedMode:'NBFM', recommendedBandwidth:12500, matched:false};"
+  }
+}
