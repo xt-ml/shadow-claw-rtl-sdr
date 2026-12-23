@@ -539,7 +539,7 @@
       "name": "shadow-claw-rtl-sdr-workbench",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-workbench.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-workbench.js",
-      "digest": "sha256:7f993b7fa08f69b13f08529b7ae9d75935209ccb1c3b466dda714b7fb6bcd950"
+      "digest": "sha256:4bf5f20ac5160ac625b3e8291f49bfe624e6267f510014d5f23c0a2b57269ed7"
     },
     {
       "name": "starter-tools",

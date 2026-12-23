@@ -466,6 +466,10 @@ test("Agentic SDR UI strip, BroadcastChannel bridge cleanup, Demo RF source, and
     resolve(ROOT, ".agents/scripts/shadow-claw-rtl-sdr-workbench.js"),
     "utf8",
   );
+  assert.match(workbench, /id="toggle-agent-controls"/);
+  assert.match(workbench, /aria-controls="agent-control-strip"/);
+  assert.match(workbench, /aria-expanded="false"/);
+  assert.match(workbench, /id="agent-control-strip"[^>]*hidden/);
   assert.match(workbench, /id="agent-control-strip"/);
   assert.match(workbench, /id="agent-undo"/);
   assert.match(workbench, /id="agent-lock"/);

@@ -50,7 +50,7 @@ Use **Hide Grid** or **Show Grid** to toggle 10 vertical divisions, 8 horizontal
 
 ### Agentic SDR & Operator Controls
 
-The compact **Agent Control strip** displays the last agent action (`aria-live="polite"`), an **Undo** button for consequential changes, and a persisted **Agent: Read-only** lock toggle that blocks mutating agent commands.
+Click **Agent Controls** next to **Reset View** to show or hide the compact **Agent Control strip**, which displays the last agent action (`aria-live="polite"`), an **Undo** button for consequential changes, and a persisted **Agent: Read-only** lock toggle that blocks mutating agent commands.
 
 The workbench exposes 14 annotated declarative tools and 5 skills (`/rtl-sdr`, `/rtl-sdr-band-scan`, `/rtl-sdr-identify`, `/rtl-sdr-capture`, `/rtl-sdr-demo-tour`) over `BroadcastChannel("shadow-claw-rtl-sdr")`.
 

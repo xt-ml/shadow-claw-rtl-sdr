@@ -531,6 +531,7 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
           font: .76rem/1.4 var(--shadow-claw-font-mono, monospace);
           color: var(--shadow-claw-text-secondary, #94a3b8);
         }
+        .workbench__agent-strip[hidden] { display: none; }
         .workbench__agent-status { flex: 1 1 12rem; min-width: 0; }
         .workbench__action-btn[aria-pressed="true"] {
           border-color: var(--shadow-claw-accent-primary, #bcc2c2);
@@ -678,11 +679,12 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
         <div class="workbench__header">
           <h2 class="workbench__title" id="workbench-title">RTL-SDR WebUSB Receiver</h2>
           <div class="workbench__header-actions">
+            <button class="workbench__action-btn" id="toggle-agent-controls" type="button" aria-expanded="false" aria-controls="agent-control-strip">Agent Controls</button>
             <button class="workbench__action-btn" id="reset-view" type="button">Reset View</button>
             <button class="workbench__action-btn" id="reset-receiver" type="button">Reset Receiver Settings</button>
           </div>
         </div>
-        <div class="workbench__agent-strip" id="agent-control-strip" aria-label="Agent control safety bar">
+        <div class="workbench__agent-strip" id="agent-control-strip" aria-label="Agent control safety bar" hidden>
           <span class="workbench__agent-status" id="agent-action-status" role="status" aria-live="polite">${this._lastAgentAction}</span>
           <button class="workbench__action-btn" id="agent-undo" type="button" ${this._lastAgentSnapshot ? "" : "disabled"}>Undo</button>
           <button class="workbench__action-btn" id="agent-lock" type="button" aria-pressed="${this._agentReadOnly}">
@@ -814,6 +816,14 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
   }
 
   setupAgentControls() {
+    this.shadowRoot
+      .getElementById("toggle-agent-controls")
+      ?.addEventListener("click", (ev) => {
+        const strip = this.shadowRoot.getElementById("agent-control-strip");
+        if (!strip) return;
+        strip.hidden = !strip.hidden;
+        ev.currentTarget.setAttribute("aria-expanded", String(!strip.hidden));
+      });
     this.shadowRoot
       .getElementById("agent-undo")
       ?.addEventListener("click", () => {
