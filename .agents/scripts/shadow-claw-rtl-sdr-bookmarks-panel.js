@@ -7,6 +7,7 @@ import {
   removeBookmark,
   validateBookmarks,
 } from "./shadow-claw-rtl-sdr-bookmarks.js";
+import { attachNumberDrag } from "./shadow-claw-rtl-sdr-number-drag.js";
 
 export class ShadowClawRtlSdrBookmarksPanel extends BaseElement {
   constructor() {
@@ -72,6 +73,7 @@ export class ShadowClawRtlSdrBookmarksPanel extends BaseElement {
         <div class="bookmarks__status" id="bookmark-status" role="status" aria-live="polite"></div>
       </section>
     `;
+    attachNumberDrag(this.shadowRoot.getElementById("bookmark-frequency"));
     this.shadowRoot
       .getElementById("bookmark-add")
       .addEventListener("click", () => this.add());

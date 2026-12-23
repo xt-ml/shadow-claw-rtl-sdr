@@ -140,6 +140,17 @@ test("RTL-SDR drawers use explicit padded bodies instead of component margins", 
   assert.doesNotMatch(workbench, /details > :not\(summary\)\s*\{/);
 });
 
+test("RTL-SDR waterfall exposes pause and resume controls", () => {
+  const waterfall = readFileSync(
+    resolve(ROOT, ".agents/scripts/shadow-claw-rtl-sdr-waterfall.js"),
+    "utf8",
+  );
+  assert.match(waterfall, /Pause/);
+  assert.match(waterfall, /Resume/);
+  assert.match(waterfall, /aria-pressed/);
+  assert.match(waterfall, /this\._paused/);
+});
+
 test("RTL-SDR cards expose drag handles and persisted keyboard reorder", () => {
   const workbench = readFileSync(
     resolve(ROOT, ".agents/scripts/shadow-claw-rtl-sdr-workbench.js"),
@@ -165,6 +176,38 @@ test("RTL-SDR cards expose drag handles and persisted keyboard reorder", () => {
   );
   assert.match(spectrum, /workbench__drag-handle/);
   assert.match(waterfall, /workbench__drag-handle/);
+});
+
+test("unfinished RDS and ADS-B drawers are feature-gated", () => {
+  const workbench = readFileSync(
+    resolve(ROOT, ".agents/scripts/shadow-claw-rtl-sdr-workbench.js"),
+    "utf8",
+  );
+  assert.match(workbench, /ENABLE_RDS_ADSB_DECODERS\s*=\s*false/);
+  assert.match(workbench, /ENABLE_RDS_ADSB_DECODERS\s*\n?\s*\?\s*`/);
+});
+
+test("RTL-SDR numeric fields use drag-to-adjust behavior", () => {
+  const files = [
+    ".agents/scripts/shadow-claw-rtl-sdr-tuner.js",
+    ".agents/scripts/shadow-claw-rtl-sdr-mode.js",
+    ".agents/scripts/shadow-claw-rtl-sdr-vfo.js",
+    ".agents/scripts/shadow-claw-rtl-sdr-recorder.js",
+    ".agents/scripts/shadow-claw-rtl-sdr-bookmarks-panel.js",
+  ];
+  for (const file of files) {
+    const source = readFileSync(resolve(ROOT, file), "utf8");
+    assert.match(source, /attachNumberDrag/);
+  }
+});
+
+test("RTL-SDR checkbox uses the neutral theme accent", () => {
+  const mode = readFileSync(
+    resolve(ROOT, ".agents/scripts/shadow-claw-rtl-sdr-mode.js"),
+    "utf8",
+  );
+  assert.match(mode, /input\[type="checkbox"\]/);
+  assert.match(mode, /accent-color:\s*var\(--shadow-claw-accent-primary\)/);
 });
 
 test("RTL-SDR mode and tuner controls use shrink-safe box sizing", () => {

@@ -2,6 +2,7 @@ import {
   BaseElement,
   defineElement,
 } from "shadow-claw/components/shadow-claw-element";
+import { attachNumberDrag } from "./shadow-claw-rtl-sdr-number-drag.js";
 import { createVfo } from "./shadow-claw-rtl-sdr-vfo-state.js";
 
 export class ShadowClawRtlSdrVfo extends BaseElement {
@@ -83,6 +84,7 @@ export class ShadowClawRtlSdrVfo extends BaseElement {
       const id = row.dataset.vfoId;
       const frequencyInput = row.querySelector("input");
       const modeSelect = row.querySelector("select");
+      attachNumberDrag(frequencyInput);
       frequencyInput.addEventListener("change", () => {
         this.dispatchEvent(
           new CustomEvent("rtl-sdr-vfo-update", {

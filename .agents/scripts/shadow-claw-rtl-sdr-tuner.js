@@ -2,6 +2,7 @@ import {
   BaseElement,
   defineElement,
 } from "shadow-claw/components/shadow-claw-element";
+import { attachNumberDrag } from "./shadow-claw-rtl-sdr-number-drag.js";
 
 export class ShadowClawRtlSdrTuner extends BaseElement {
   constructor() {
@@ -41,6 +42,7 @@ export class ShadowClawRtlSdrTuner extends BaseElement {
       </section>
     `;
     const input = this.shadowRoot.getElementById("frequency");
+    attachNumberDrag(input);
     const tune = () => {
       const mhz = Number(input.value);
       if (!Number.isFinite(mhz) || mhz < 24 || mhz > 1766) {

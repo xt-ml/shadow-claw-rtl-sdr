@@ -32,6 +32,8 @@ import { serializeRadioCommands } from "./shadow-claw-rtl-sdr-radio-commands.js"
 import { SigMfReplaySourceProvider } from "./shadow-claw-rtl-sdr-replay.js";
 import { ShadowClawRtlSdrPlayer } from "./shadow-claw-rtl-sdr-player.js";
 
+const ENABLE_RDS_ADSB_DECODERS = false;
+
 export class ShadowClawRtlSdrWorkbench extends BaseElement {
   constructor() {
     super();
@@ -405,13 +407,19 @@ export class ShadowClawRtlSdrWorkbench extends BaseElement {
                 <shadow-claw-rtl-sdr-bookmarks-panel></shadow-claw-rtl-sdr-bookmarks-panel>
               </div>
             </details>
-            <details open id="decoder-drawer">
-              <summary>${this._dragHandle("decoder-drawer", "Decoder status")}<span>Decoder status</span></summary>
-              <div class="workbench__drawer-body">
-                <shadow-claw-rtl-sdr-rds-panel></shadow-claw-rtl-sdr-rds-panel>
-                <shadow-claw-rtl-sdr-adsb-panel></shadow-claw-rtl-sdr-adsb-panel>
-              </div>
-            </details>
+            ${
+              ENABLE_RDS_ADSB_DECODERS
+                ? `
+              <details open id="decoder-drawer">
+                <summary>${this._dragHandle("decoder-drawer", "Decoder status")}<span>Decoder status</span></summary>
+                <div class="workbench__drawer-body">
+                  <shadow-claw-rtl-sdr-rds-panel></shadow-claw-rtl-sdr-rds-panel>
+                  <shadow-claw-rtl-sdr-adsb-panel></shadow-claw-rtl-sdr-adsb-panel>
+                </div>
+              </details>
+            `
+                : ""
+            }
           </div>
         </div>
       </section>

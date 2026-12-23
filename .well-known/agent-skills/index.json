@@ -81,7 +81,7 @@
       "name": "shadow-claw-rtl-sdr-bookmarks-panel",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-bookmarks-panel.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-bookmarks-panel.js",
-      "digest": "sha256:8eb566759dcbbb688c9350ed0c6e55f20c925bd200ca6256127d5acaf0c52c78"
+      "digest": "sha256:4909f9a444f2618318b1a772548fb1d834671cbd4ea057dab68314e21c9360d2"
     },
     {
       "name": "shadow-claw-rtl-sdr-bookmarks",
@@ -105,7 +105,13 @@
       "name": "shadow-claw-rtl-sdr-mode",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-mode.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-mode.js",
-      "digest": "sha256:0934ed324cadd1d20793df0a0ac15458aedae314e81a846cc78b29d2dfd4bf82"
+      "digest": "sha256:4cc30d50d958f801708f3081a87de85167373d1022334d74a83c1ae6872baabe"
+    },
+    {
+      "name": "shadow-claw-rtl-sdr-number-drag",
+      "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-number-drag.",
+      "url": "../../.agents/scripts/shadow-claw-rtl-sdr-number-drag.js",
+      "digest": "sha256:ff7e501b3b7f9e0b972f56feb3ebc42b5251fc660914a76b06d4a5043a5422a2"
     },
     {
       "name": "shadow-claw-rtl-sdr-oscilloscope",
@@ -141,7 +147,7 @@
       "name": "shadow-claw-rtl-sdr-recorder",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-recorder.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-recorder.js",
-      "digest": "sha256:adfcad0900cc036f27a1fb1f3a7b829107beb323d82f02f9573a83666ba6e821"
+      "digest": "sha256:416fa9ab1e832153d7a70d17be73f589e4ede349f250cf41a8b2974006637d80"
     },
     {
       "name": "shadow-claw-rtl-sdr-recording",
@@ -207,7 +213,7 @@
       "name": "shadow-claw-rtl-sdr-tuner",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-tuner.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-tuner.js",
-      "digest": "sha256:a48105c16c8083999051f50b41b5ac23327003ecca1e49d1ae08df6b88a71d9f"
+      "digest": "sha256:be1fceb6c98c4d4f260382c12fa415321ec517078894c011005bc3f0481696f4"
     },
     {
       "name": "shadow-claw-rtl-sdr-vfo-state",
@@ -219,19 +225,19 @@
       "name": "shadow-claw-rtl-sdr-vfo",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-vfo.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-vfo.js",
-      "digest": "sha256:677ef6c890a73dad2aa055da737bd6c3454a25ba0f1ab2733980a9d2ca229189"
+      "digest": "sha256:13161681c0ec1dd915b38ab303548a46b26cd8379d83668ad773e7c29bbfea98"
     },
     {
       "name": "shadow-claw-rtl-sdr-waterfall",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-waterfall.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-waterfall.js",
-      "digest": "sha256:dc43d9276a36387cd4b797d8dc943f86c903b8e08fde7f0cac8c2739c693a931"
+      "digest": "sha256:60437bc0548322a5f3f2c24edd2da72a4df83cc94cce6086b75ab95d432ac27e"
     },
     {
       "name": "shadow-claw-rtl-sdr-workbench",
       "description": "Portable ESM engine logic and tool execution handler for shadow-claw-rtl-sdr-workbench.",
       "url": "../../.agents/scripts/shadow-claw-rtl-sdr-workbench.js",
-      "digest": "sha256:aef6327b692e2fb168e11294cbbf0ffecd6ac34abe7d16a2a13dc5da84006371"
+      "digest": "sha256:517ae46e498a96dcdeb889f2cbe3403ce0cba962a7af34b116cd490b9e2a26f7"
     },
     {
       "name": "starter-tools",
@@ -255,6 +261,7 @@
       "../../.agents/scripts/shadow-claw-rtl-sdr-control-panel.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-fft.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-mode.js",
+      "../../.agents/scripts/shadow-claw-rtl-sdr-number-drag.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-oscilloscope.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-player.js",
       "../../.agents/scripts/shadow-claw-rtl-sdr-radio-commands.js",

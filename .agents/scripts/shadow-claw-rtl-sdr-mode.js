@@ -2,6 +2,7 @@ import {
   BaseElement,
   defineElement,
 } from "shadow-claw/components/shadow-claw-element";
+import { attachNumberDrag } from "./shadow-claw-rtl-sdr-number-drag.js";
 
 export class ShadowClawRtlSdrMode extends BaseElement {
   constructor() {
@@ -28,6 +29,14 @@ export class ShadowClawRtlSdrMode extends BaseElement {
           color: var(--shadow-claw-text-primary, #dfe4e4); padding: .55rem .65rem;
         }
         input[type="range"] { padding-inline: 0; accent-color: var(--shadow-claw-accent-primary, #bcc2c2); }
+        input[type="checkbox"] {
+          width: 22px;
+          min-width: 22px;
+          height: 22px;
+          min-height: 22px;
+          padding: 0;
+          accent-color: var(--shadow-claw-accent-primary);
+        }
         input:focus-visible, select:focus-visible { outline: 2px solid var(--shadow-claw-accent-primary, #bcc2c2); outline-offset: 2px; }
         @container (min-width: 520px) { .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
         @supports not (container-type: inline-size) {
@@ -78,6 +87,8 @@ export class ShadowClawRtlSdrMode extends BaseElement {
         </div>
       </section>
     `;
+
+    attachNumberDrag(this.shadowRoot.getElementById("ppm"));
 
     this.shadowRoot
       .getElementById("mode")

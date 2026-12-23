@@ -20,6 +20,21 @@ h3 { margin: var(--rtl-sdr-h3-margin, 0); }
 }
 .waterfall__title { margin: 0; color: var(--shadow-claw-accent-primary, #bcc2c2); font-size: .86rem; }
 .waterfall__header { display: flex; align-items: center; gap: .35rem; min-width: 0; }
+.waterfall__actions { margin-left: auto; display: flex; align-items: center; }
+.waterfall__pause {
+  min-height: 44px;
+  border: 1px solid var(--shadow-claw-border-color, #3b494a);
+  border-radius: var(--shadow-claw-radius-s, 6px);
+  background: var(--shadow-claw-bg-primary, #0c1213);
+  color: var(--shadow-claw-text-primary, #dfe4e4);
+  padding: .55rem .75rem;
+  cursor: pointer;
+  font: 600 .78rem var(--shadow-claw-font-mono, monospace);
+}
+.waterfall__pause:focus-visible {
+  outline: 2px solid var(--shadow-claw-accent-primary, #bcc2c2);
+  outline-offset: 2px;
+}
 .workbench__drag-handle {
   min-width: 44px; min-height: 44px; display: inline-grid; place-items: center;
   border: 0; border-radius: var(--shadow-claw-radius-s, 6px); background: transparent;
@@ -54,6 +69,8 @@ export class ShadowClawRtlSdrWaterfall extends BaseElement {
     this.history = [];
     this._frameTimer = null;
     this._pendingDetail = null;
+    this._paused = false;
+    this._paused = false;
   }
 
   connectedCallback() {
@@ -73,6 +90,29 @@ export class ShadowClawRtlSdrWaterfall extends BaseElement {
     }
   }
 
+  get paused() {
+    return this._paused;
+  }
+
+  set paused(value) {
+    this._paused = Boolean(value);
+    if (this._pauseButton) {
+      this._pauseButton.setAttribute("aria-pressed", String(this._paused));
+      this._pauseButton.textContent = this._paused ? "Resume" : "Pause";
+      this._pauseButton.title = this._paused
+        ? "Resume waterfall history"
+        : "Pause waterfall history";
+    }
+    if (this._paused) {
+      this._pendingDetail = null;
+      if (this._frameTimer !== null) {
+        clearTimeout(this._frameTimer);
+        this._frameTimer = null;
+      }
+    }
+    this.draw();
+  }
+
   render() {
     this.shadowRoot.innerHTML = `
       <style>${STYLES}</style>
@@ -80,6 +120,9 @@ export class ShadowClawRtlSdrWaterfall extends BaseElement {
         <div class="waterfall__header">
           <button class="workbench__drag-handle" type="button" draggable="true" data-drag-card="waterfall-history" aria-label="Drag to reorder Waterfall History" title="Drag or use arrow keys to reorder Waterfall History">⠿</button>
           <h3 class="waterfall__title" id="waterfall-title">Waterfall History</h3>
+          <div class="waterfall__actions">
+            <button class="waterfall__pause" id="waterfall-pause" type="button" aria-pressed="false" title="Pause waterfall history">Pause</button>
+          </div>
         </div>
         <canvas
           class="waterfall__canvas"
@@ -97,6 +140,10 @@ export class ShadowClawRtlSdrWaterfall extends BaseElement {
     `;
     this._canvas = this.shadowRoot.getElementById("waterfall-canvas");
     this._status = this.shadowRoot.getElementById("waterfall-status");
+    this._pauseButton = this.shadowRoot.getElementById("waterfall-pause");
+    this._pauseButton?.addEventListener("click", () => {
+      this.paused = !this._paused;
+    });
     if (typeof ResizeObserver !== "undefined") {
       this._resizeObserver = new ResizeObserver(() => this.resizeCanvas());
       this._resizeObserver.observe(this);
@@ -106,6 +153,7 @@ export class ShadowClawRtlSdrWaterfall extends BaseElement {
 
   addFrame(detail) {
     if (this.hidden || this.classList?.contains("hidden")) return;
+    if (this._paused) return;
     if (!(detail?.spectrum instanceof Float32Array)) return;
     this._pendingDetail = detail;
     if (this._frameTimer !== null) return;
@@ -146,7 +194,10 @@ export class ShadowClawRtlSdrWaterfall extends BaseElement {
     if (!context) return;
     const width = this._canvas.width;
     const height = this._canvas.height;
-    context.fillStyle = "#0c1213";
+    context.fillStyle =
+      getComputedStyle(this)
+        .getPropertyValue("--shadow-claw-bg-primary")
+        .trim() || "#0c1213";
     context.fillRect(0, 0, width, height);
     if (!this.history.length) {
       this._status.textContent = "Waiting for waterfall data";
@@ -183,7 +234,9 @@ export class ShadowClawRtlSdrWaterfall extends BaseElement {
         context.putImageData(image, 0, y);
       }
     }
-    this._status.textContent = `${this.history.length} of 64 waterfall frames`;
+    this._status.textContent = this._paused
+      ? `Paused · ${this.history.length} of 64 waterfall frames`
+      : `${this.history.length} of 64 waterfall frames`;
   }
 }
 

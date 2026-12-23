@@ -9,6 +9,7 @@ import {
   encodeCi8,
   encodeCi16,
 } from "./shadow-claw-rtl-sdr-recording.js";
+import { attachNumberDrag } from "./shadow-claw-rtl-sdr-number-drag.js";
 
 export class ShadowClawRtlSdrRecorder extends BaseElement {
   constructor() {
@@ -88,6 +89,7 @@ export class ShadowClawRtlSdrRecorder extends BaseElement {
         </div>
       </section>
     `;
+    attachNumberDrag(this.shadowRoot.getElementById("record-duration"));
     this.format = "ci8";
     this.shadowRoot
       .getElementById("record-format")
